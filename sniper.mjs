@@ -238,6 +238,12 @@ function notes(V,rounds,day,isToday){const P=(w,n)=>`${Math.round(w/n*100)}% (${
   if(!o.look.length)o.look.push('Not enough results yet to say what is most accurate.');return o}
 return{F8,N8,FE,NE,fill,closed,sim,sig,early,decide,score,walk,runEarly,blank,good,newDay,pack,notes,tp,agg}})();
 /* ===== end CORE v8 ===== */
+/* ===== SUPER ALERT rule. Same code in the pages and in sniper.mjs =====
+   A call is locked on one side, price is on the other side by a good amount, and there is still time to come back. */
+const SUP={max:.35,min:.05,left:1.5,z:1};
+function supCheck(S,T,left,sg,dir){const lead=S>=T?1:-1,z=Math.abs(Math.log(S/T))/sg,up=Phi(Math.log(S/T)/(sg*Math.sqrt(Math.max(left,.05)))),ch=dir>0?up:1-up;
+  return{lead,z,ch,ok:lead!==dir&&left>=SUP.left&&z>=SUP.z&&ch<=SUP.max&&ch>=SUP.min}}
+/* ===== end SUPER ALERT rule ===== */
 
 /* 1-minute history from Coinbase (Bitstamp as backup), used to study past rounds */
 async function history(c, from, to) { const p = pair(c), out = new Map(); let bad = 0;
@@ -255,6 +261,22 @@ async function study(S) { const V = S.d.v8, now = Math.floor(Date.now()/60000)*6
   const first = !V.deep, n = C8.walk(V, a, null, S.d.pend, 6000); if (first) V.deep = n;
   console.log(`${S.c} studied ${n} past rounds: ${V.bt.w}/${V.bt.n} right, side-that-is-ahead ${V.bt.b}/${V.bt.n}, early warnings ${V.eT.w}/${V.eT.n}`); }
 
+/* super alert homework: replay the last two weeks. Each round is called before its result is seen, then checked minute by minute */
+async function supStudy(S) { if (S.d.sup) return; const now = Math.floor(Date.now()/60000)*60000, a = await history(S.c, now-STUDY_DAYS*86400000, now); if (a.length < 600) return;
+  const V = C8.blank(), M = 60000, t0 = a[0].t, r = { n: 0, b: 0, w: 0, c: 0 };
+  for (let ws = Math.ceil((t0+64*M)/W)*W; ws+W <= a.at(-1).t; ws += W) { const i = Math.round((ws-t0)/M), w = a.slice(Math.max(0, i-1000), i+15); if (w.at(-1).t !== ws+14*M) continue;
+    V.at = ws-W; const n0 = V.bt.n; C8.walk(V, w, ws+W, null, 3000); if (V.bt.n === n0 || V.bt.n < 100) continue;
+    const T = C8.tp(a[i-1]), up = C8.tp(a[i+14]) >= T, dir = (V.last.at(-1)[0] === 1) === up ? 1 : -1;
+    for (let k = 7; k <= 13; k++) { const c = a[i+k-1], q = supCheck(c.c, T, 15-k, C8.sig(a.slice(Math.max(0, i+k-90), i+k)), dir); if (!q.ok) continue;
+      r.n++; r.c += q.ch; if (up === (dir > 0)) r.w++; if (a.slice(i+k, i+15).some(x => dir > 0 ? x.h >= T : x.l <= T)) r.b++; break; } }
+  S.d.sup = r; console.log(`${S.c} super alert homework: ${r.n} alerts, ${r.b} got back to target, ${r.w} won, odds said ${(r.c).toFixed(0)}`); }
+/* live super alerts: one per round per coin */
+function stepSup(S, cur, P, left, now) { const a = C8.closed(C8.fill(S.full), S.ticks, now); if (a.length < 60) return;
+  if (cur.sup) { if (!cur.sup.back && (P >= cur.tgt) === (cur.sup.dir > 0)) { cur.sup.back = now; S.event = true; } return; }
+  const lead = P >= cur.tgt ? 1 : -1, c = [cur.e8, cur.snipe].find(x => x && x.dir !== lead); if (!c) return;
+  const q = supCheck(P, cur.tgt, left, C8.sig(a), c.dir); if (!q.ok) return;
+  cur.sup = { dir: c.dir, at: now, px: P, ch: +q.ch.toFixed(4), back: 0 }; S.event = true; console.log(`${S.c} SUPER ALERT ${c.dir > 0 ? 'YES' : 'NO'} at ${Math.round(q.ch*100)}%`); }
+
 /* ---------- rounds ---------- */
 const dayRec = (d, k) => d.days[k] || (d.days[k] = { ten: { w: 0, l: 0 }, snipe: { w: 0, l: 0 } });
 function noteMiss(d, lab, c, o, close) { const m0 = (c.at-o.win)/60000; let s = null; for (const x of o.snaps||[]) if (!s || Math.abs(x.m-m0) < Math.abs(s.m-m0)) s = x;
@@ -266,6 +288,7 @@ function settle(S, o) { const d = S.d; if (!o.tgt) return;
   const up = close >= o.tgt, dr = dayRec(d, dkey(o.win));
   if (o.e8) { const r = dr.e8 || (dr.e8 = { w: 0, l: 0 }), ok = (o.e8.dir > 0) === up; ok ? r.w++ : r.l++; d.pend[o.win] = o.e8; for (const k of Object.keys(d.pend).sort().slice(0,-40)) delete d.pend[k];
     if (!ok) { const w = (o.e8.why||[]).find(q => q[1]*o.e8.dir > 0); d.mistakes.unshift({ t: o.win, lab: '8-min decision', dir: o.e8.dir, p: o.e8.p, by: Math.abs(close-o.tgt), blame: w ? 'e_'+w[0] : null }); d.mistakes = d.mistakes.slice(0,8); } }
+  if (o.sup) { const ok = (o.sup.dir > 0) === up, r = dr.sup || (dr.sup = { w: 0, l: 0, b: 0 }), t = d.sup || (d.sup = { n: 0, b: 0, w: 0, c: 0 }), b = o.sup.back || ok ? 1 : 0; ok ? r.w++ : r.l++; r.b += b; t.n++; t.b += b; t.c += o.sup.ch; if (ok) t.w++; }
   d.rounds = d.rounds.filter(x => x.t !== o.win); d.rounds.push({ e8: o.e8 ? o.e8.dir : 0, t: o.win, tgt: o.tgt, close, up, ten: o.ten ? o.ten.dir : 0, sn: o.snipe ? o.snipe.dir : 0 }); d.rounds = d.rounds.slice(-300);
   for (const [lab, c, rc] of [['10-min call', o.ten, dr.ten], ['Sniper', o.snipe, dr.snipe]]) if (c) { const ok = (c.dir > 0) === up; ok ? rc.w++ : rc.l++; if (!ok) noteMiss(d, lab, c, o, close); }
   const br = d.brain;
@@ -311,10 +334,11 @@ async function step(S) {
   const pass = last.n >= 1 && pp >= d.brain.snipeT && agree >= 2 && !(ex.book*dir < -.35) && !(ex.flow*dir < -.35) && !(cr.n >= 6 && cr.score*dir < -.15)
     && !(sm && sm.n >= 5 && (dir > 0 ? sm.u/sm.n : 1-sm.u/sm.n) < .5) && left > 1.5 && left < 14.5 && d.brain.n >= 5;
   if (!cur.snipe && pass) { cur.snipe = { dir, p: pp, at: now, px: P }; S.event = true; console.log(`${S.c} SNIPER ${dir > 0 ? 'UP' : 'DOWN'} ${Math.round(pp*100)}%`); }
+  try { stepSup(S, cur, P, left, now); } catch (e) { console.log(S.c, 'super alert error:', e.message); }
 }
 
 /* ---------- save to the data branch (kept as one commit so the repo never grows) ---------- */
-function blank() { return { brain: { a: 1, b: 0, w: { ...W0 }, n: 0, snipeT: SN_START, streak: 0 }, pstat: {}, pLast: 0, setupMem: {}, rounds: [], days: {}, mistakes: [], trained: [], bt: null, cur: null, v8: null, pend: {}, ew: null, updated: null }; }
+function blank() { return { brain: { a: 1, b: 0, w: { ...W0 }, n: 0, snipeT: SN_START, streak: 0 }, pstat: {}, pLast: 0, setupMem: {}, rounds: [], days: {}, mistakes: [], trained: [], bt: null, cur: null, v8: null, pend: {}, ew: null, sup: null, updated: null }; }
 function save(S) { S.d.updated = new Date().toISOString(); fs.writeFileSync(S.f, JSON.stringify({ ...S.d, v8: C8.pack(S.d.v8) })); }
 function push(msg) {
   try {
@@ -333,6 +357,7 @@ for (const c of COINS) { const f = `${DIR}/${c.toLowerCase()}.json`; let d = bla
   st[c] = { c, f, d, ticks: [], candles: [], full: [], h15: [], book: null, flow: null, sigma: .0006, at: {}, event: false }; }
 console.log(`Tracking ${COINS.join(' + ')} for ${RUN_MS/60000} min`);
 for (const c of COINS) { try { await study(st[c]); } catch (e) { console.log(c, 'study error:', e.message); } }
+for (const c of COINS) { try { await supStudy(st[c]); } catch (e) { console.log(c, 'super alert homework error:', e.message); } }
 let lastPush = 0;
 while (Date.now()-T0 < RUN_MS) {
   const t = Date.now(); let ev = false;
