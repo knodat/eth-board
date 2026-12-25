@@ -33,4 +33,7 @@ jobs:
         env:
           RUN_MINUTES: '55'
           TZ_NAME: 'America/Los_Angeles'
+          KALSHI_KEY_ID: ${{ secrets.KALSHI_KEY_ID }}
+          KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY }}
+          BOARD_PASSCODE: ${{ secrets.BOARD_PASSCODE }}
         run: node sniper.mjs
