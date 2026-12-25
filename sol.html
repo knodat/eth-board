@@ -424,8 +424,8 @@ function indicators(S,left){
   zones={zH,zL};
   out.push(`<div class="row"><span class="k">Reversal zones<small>nearest 5-minute swing levels</small></span><span class="pill w">${zH?'↑ '+zH.toFixed(DP):'–'} · ${zL?'↓ '+zL.toFixed(DP):'–'}</span></div>`);
   const rg=a.slice(-30),rH=Math.max(...rg.map(x=>x.h)),rL=Math.min(...rg.map(x=>x.l)),t=Math.max(left,0.05),cp=lv=>Math.min(1,2*Phi(-Math.abs(Math.log(lv/S))/(sigma*Math.sqrt(t))));
-  const bU=cp(rH),bD=cp(rL);
-  out.push(`<div class="row"><span class="k">Breakout chance by close<small>past the 30-minute high ${rH.toFixed(DP)} / low ${rL.toFixed(DP)}</small></span><span class="pill w">↑ ${(bU*100).toFixed(0)}% · ↓ ${(bD*100).toFixed(0)}%</span></div>`);
+  const bU=cp(rH),bD=cp(rL),bGap=Math.round(bU*100)-Math.round(bD*100); /* colour only, not scored */
+  out.push(`<div class="row"><span class="k">Breakout chance by close<small>past the 30-minute high ${rH.toFixed(DP)} / low ${rL.toFixed(DP)}</small></span><span class="pill ${bGap>=5?'u':bGap<=-5?'d':'w'}">↑ ${(bU*100).toFixed(0)}% · ↓ ${(bD*100).toFixed(0)}%</span></div>`);
   const tot=up+dn||1,bs=Math.round(100*up/8),ss=Math.round(100*dn/8);
   $('bs').textContent=bs;$('ss').textContent=ss;$('bsb').style.width=bs+'%';$('ssb').style.width=ss+'%';
   // Display order only: most to least important. Scores above are not affected.
