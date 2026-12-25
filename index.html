@@ -79,6 +79,8 @@ input:focus,select:focus,button:focus-visible{outline-color:#5f7bf2}
 .wr i{height:8px;border-radius:999px;background:#252b4d;overflow:hidden}.wr i b{display:block;height:100%}.wr small{grid-column:1/-1;color:#9fa4c4;font-size:12px}
 .miss{margin:0;padding-left:18px;font-size:14px;color:#dde0f3}.miss li{margin:4px 0}
 .stk{display:block;font-style:normal;font-weight:800;font-size:15px;margin:2px 0}.stk.w{color:#2ee6a6}.stk.l{color:#ff5c7a}
+.tp{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px;background:var(--card)}.tp.u{border-color:#2ee6a6}.tp.d{border-color:#ff5c7a}.tp.g{border-color:#ffd34d}.tph{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;letter-spacing:.1em}.tph span:last-child{letter-spacing:0;font-weight:600;color:var(--mut);text-align:right}.tpb{font-size:clamp(24px,7vw,34px);font-weight:800;line-height:1.1;margin:6px 0 2px}.tp.u .tpb{color:#2ee6a6}.tp.d .tpb{color:#ff5c7a}.tp.g .tpb{color:#ffd34d}.tps{font-size:14px;color:var(--mut);margin-top:2px}
+.tpg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.tpg small,.tpi label{display:block;font-size:12px;font-weight:500;color:var(--mut);margin:0}.tpg b{font-size:19px;font-variant-numeric:tabular-nums}.tpi{display:flex;gap:8px;margin-top:10px}.tpi label{flex:1}.tpi input{margin-top:4px;min-height:42px;padding:8px 10px}.tpp{display:grid;grid-template-columns:1fr 1fr;margin-top:10px;border:1px solid var(--line);border-radius:999px;padding:3px}.tpp button{font:inherit;font-size:14px;font-weight:700;min-height:38px;border:0;border-radius:999px;background:none;color:var(--mut);cursor:pointer}.tpp button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.tpa{display:flex;gap:8px;margin-top:10px}.tpa a,.tpa button{flex:1;display:grid;place-items:center;min-height:44px;border-radius:999px;font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;border:1px solid #2ee6a6;background:#2ee6a6;color:#06140e}.tpa button{background:none;color:var(--ink);border-color:var(--line)}.tp [hidden]{display:none}
 .myf{display:flex;gap:8px;margin-top:12px;max-width:420px}.myf button,.mylk{font:inherit;font-weight:700;border-radius:8px;border:0;background:#2ee6a6;color:#06140e;padding:0 18px;min-height:46px;cursor:pointer}.mylk{background:none;border:1px solid var(--line);color:var(--mut);font-size:13px;min-height:36px;margin-top:14px}#myF[hidden]{display:none}#mine .today{margin-top:12px}#mine .today b{font-size:clamp(15px,4.3vw,22px);white-space:nowrap;letter-spacing:-.02em}#mine .gn{color:#2ee6a6}#mine .ls{color:#ff5c7a}#mine h3{font-size:16px;margin:20px 0 6px}
 .today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .today div{background:#181c37;border-radius:10px;padding:10px}.today span{display:block;font-size:12px;color:#9fa4c4}.today b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.today small{color:#9fa4c4;font-size:12px}
@@ -140,6 +142,12 @@ input:focus,select:focus,button:focus-visible{outline-color:#5f7bf2}
 <section class="band live"><div class="wrap">
 <div class="brand"><span class="logo" aria-hidden="true">Ξ</span><div><b>ETH SNIPER</b><small>15-min board · learns every round</small></div><div class="bbtn"><a id="kGo" href="https://kalshi.com/markets/kxeth15m" aria-label="Open the live ETH 15-minute market on Kalshi">Kalshi ↗</a><button id="nSound" type="button" aria-label="Alert sound">🔈 Off</button></div></div>
 <nav class="nav3" aria-label="Boards"><a href="index.html" aria-current="page">ETH</a><a href="btc.html">BTC</a><a href="xrp.html">XRP</a><a href="sol.html">SOL</a></nav>
+<div class="tp" id="tp" aria-live="polite"><div class="tph"><span>⭐ TOP PICK</span><span id="tpR"> </span></div><div class="tpb" id="tpB" hidden></div><div class="tps" id="tpS">Loading your stats…</div>
+<div class="tpg" id="tpG" hidden><div><small>Max bet</small><b id="tpM">—</b></div><div><small>Only at</small><b id="tpX">—</b></div><div><small id="tpKl">Kalshi pays</small><b id="tpK">—</b></div></div>
+<div class="tpp" id="tpP" role="group" aria-label="Plan" hidden><button type="button" id="tpS2" aria-pressed="true">Scalp 20%</button><button type="button" id="tpH2" aria-pressed="false">Hold to the end</button></div>
+<div class="tpi" id="tpF" hidden><label>$ in<input id="tpD" type="number" inputmode="decimal" step="any" min="0"></label><label>Multiplier you got<input id="tpE" type="number" inputmode="decimal" step="0.01" min="1.01"></label></div>
+<div class="tpa" id="tpA" hidden><a id="tpO" href="https://kalshi.com">Open Kalshi ↗</a><button type="button" id="tpI">I'm in</button></div>
+<div class="tpi" id="tpW" hidden><label>Kalshi balance $ (for your quarter limit)<input id="tpQ" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 20"></label></div></div>
 <div class="top8" aria-live="polite">
 <div class="cc" id="c8"><div class="lb"><span>8-MIN CLAUDE DECISION</span><span id="c8T"> </span></div><div class="bg" id="c8B">—</div><div class="sb" id="c8S">Loading prices and candles…</div><div class="fine" id="c8F"> </div></div>
 <div class="cc" id="suC"><div class="lb"><span>⚡ SUPER ALERT</span><span id="suN"> </span></div><div class="bg" id="suB">WATCHING</div><div class="sb" id="suS">Loading all four coins…</div><div class="sgr" id="suG"></div><div class="fine" id="suF"> </div></div>
@@ -1158,6 +1166,56 @@ async function myLoad(){if(!myK)return;const k=myK;try{const d=await myGet();if(
 $('myF').onsubmit=async e=>{e.preventDefault();const p=$('myP').value.trim();if(!p)return;setT('myS','Unlocking…');let d;try{d=await myGet()}catch(x){return setT('myS','Could not reach the saved trades. Try again in a minute.')}
   if(d.status!=='on')return setT('myS',MYT[d.status]||'Not ready yet.');try{const raw=await myKey(p,d),k=await myImp(raw);myD=await myOpen(d,k);myK=k;$('myP').value='';try{localStorage.setItem(MYS,btoa(String.fromCharCode(...raw)))}catch(x){}myShow()}catch(x){setT('myS','Wrong passcode.')}};
 (async()=>{let s=null;try{s=localStorage.getItem(MYS)}catch(e){}if(s)try{myK=await myImp(b64(s));myLoad()}catch(e){}})();setInterval(myLoad,120000);
+
+/* ---- TOP PICK: only calls whose own record is 80%+, a quarter of the balance at most, 20% scalp unless it is nearly won.
+   It never places a bet. It says what fits the rules, and the owner taps on Kalshi. ---- */
+const TPR=.80,TPN=30,TPQ=.25,TPG=.20,TPH=.95,tFee=p=>.07*p*(1-p);
+/* which kind of call this is, and which side */
+function tKind(e,n){return n?(e?(e===n?['both',n]:['split',n]):['sn',n]):null}
+const TKN={both:'Sniper + 8-min agree',split:'Sniper, but the 8-min disagrees',sn:'Sniper call'};
+function tStats(all){const o={both:[0,0],split:[0,0],sn:[0,0]};for(const r of all){if(!r.sn)continue;const e=r.e8||0,ok=(r.sn>0)===r.up?1:0;o.sn[0]+=ok;o.sn[1]++;if(e){const k=e===r.sn?'both':'split';o[k][0]+=ok;o[k][1]++}}return o}
+/* sell price that nets +20% after both fees, or null when the most it can pay is less than that */
+function tSell(p){const need=(1+TPG)*(p+tFee(p));for(let q=Math.ceil(p*100);q<=99;q++)if(q/100-tFee(q/100)>=need)return q/100;return null}
+const TPMIN=(()=>{for(let c=99;c>1;c--)if(tSell(c/100))return 100/c;return 2})();
+const tBe=ch=>{let p=ch;for(let i=0;i<20;i++)p=ch-tFee(p);return 1/p},x2=v=>(Math.ceil(v*100-1e-9)/100).toFixed(2)+'x',x2d=v=>(Math.floor(v*100+1e-9)/100).toFixed(2)+'x';
+/* what to do with a bet that is on. ch = chance now, now = best sell price (Kalshi's if known) */
+function tPlan(mx,ch,now,left,hold){const p=1/mx,q=tSell(p),max=1/(p+tFee(p))-1;
+  if(left<=0)return['','ROUND OVER','Check Kalshi for the result, then tap Done.'];
+  if(hold)return[ch<.5?'d':ch>=TPH?'u':'','HOLD',`You chose to hold to the end. About ${pct(ch)} to win now.${ch<.5?' It is losing right now.':''}`];
+  if(ch>=TPH)return['u','HOLD IT OUT',`About ${pct(ch)} to win now, so your rule says hold. Not a sure thing.`];
+  if(q&&now>=q)return['g','TAKE THE 20%',`Sell if Kalshi shows ${x2d(1/q)} or lower. That locks about +20% after fees.`];
+  if(ch<.5)return['d','LOSING NOW',`Down to about ${pct(ch)}. Decide if you want out before it drops more.`];
+  return q?['','WAIT',`Sell at ${x2d(1/q)} (${Math.round(q*100)}¢) for +20% after fees. Set a limit sell there on Kalshi and it sells by itself. About ${pct(ch)} to win now.`]:['','HOLD',`A 20% scalp isn't possible from ${mx.toFixed(2)}x. The most it can make is +${Math.round(max*100)}%. About ${pct(ch)} to win now.`]}
+let tMode='scalp';try{tMode=localStorage.getItem('top-plan')==='hold'?'hold':'scalp'}catch(e){}
+const tSetMode=m=>{tMode=m;try{localStorage.setItem('top-plan',m)}catch(e){}if(tIn){tIn.plan=m;sPut('top-in',tIn)}topLoop()};
+let tIn=sGet('top-in',null),tKey='',tKp={},tKf=0;const tUrl=(c,ms)=>kalshiUrl(ms).replaceAll(cl_,c.toLowerCase());
+/* Kalshi's own price for that round, if Kalshi lets a web page read it. If not, the card says to check it there. */
+async function tPrice(c,ws){const k=tKp[c];if(tKf>2||k&&(k.busy||Date.now()-k.at<4000))return;tKp[c]={...(k||{}),busy:1,at:Date.now()};try{const id=tUrl(c,ws+1).split('/').pop().toUpperCase(),r=await fetch(`https://external-api.kalshi.com/trade-api/v2/markets/${id}-${id.slice(-2)}`,{cache:'no-store'}),m=(await r.json()).market,f=v=>v>0&&v<1?+v:null;tKp[c]={at:Date.now(),t:Date.now(),ws,ya:f(m.yes_ask_dollars),yb:f(m.yes_bid_dollars),na:f(m.no_ask_dollars),nb:f(m.no_bid_dollars)};tKf=0}catch(e){tKf++;tKp[c]={at:Date.now()}}}
+const tBal=()=>myD&&myD.bal>=0?myD.bal:parseFloat($('tpQ').value)||0;
+function tShow(k,big,sub,right){$('tp').className='tp'+(k?' '+k:'');$('tpB').hidden=!big;setT('tpB',big||'');setT('tpS',sub);setT('tpR',right||' ')}
+function topLoop(){const md=tIn&&tIn.plan||tMode;$('tpS2').setAttribute('aria-pressed',md==='scalp');$('tpH2').setAttribute('aria-pressed',md==='hold');
+  const now=Date.now(),ws=Math.floor(now/W)*W,left=(ws+W-now)/60000,st=tStats([rounds,...sOth.map(c=>SX[c].rounds)].flat()),hid=(a,v)=>a.forEach(i=>{$(i).hidden=v}),kp=c=>{const k=tKp[c];return k&&k.t&&k.ws===ws&&now-k.t<15000?k:null};
+  const live=c=>{try{const v=sView(c,now,ws,left);return v?{...v,ch:d=>Math.min(.99,Math.max(.01,supCheck(v.S,v.T,left,v.sg,d).ch))}:null}catch(e){return null}};
+  if(tIn){const c=tIn.c,over=tIn.win!==ws,v=over?null:live(c),nm=`${c} ${tIn.dir>0?'Up':'Down'}`;hid(['tpF','tpW'],true);hid(['tpA'],false);$('tpI').textContent='Done';$('tpO').href=tUrl(c,now);$('tpO').hidden=over;
+    if(!over&&!v){tShow('','WAIT',`${nm}: waiting for prices.`,mmss(left*60)+' left');hid(['tpG','tpP'],true);return}
+    if(!over)tPrice(c,ws);const k=over?null:kp(c),bid=k?(tIn.dir>0?k.yb:k.nb):null,ch=over?0:v.ch(tIn.dir),[cl,b,s]=tPlan(tIn.mx,ch,bid??ch,over?0:left,md==='hold'),q=tSell(1/tIn.mx),key='in'+b;
+    tShow(cl,b,s+(over||bid?'':' Price here is an estimate, so go by Kalshi.'),`${nm} · $${tIn.dol.toFixed(2)} at ${tIn.mx.toFixed(2)}x${over?'':' · '+mmss(left*60)}`);
+    hid(['tpG','tpP'],over);setT('tpM','$'+tIn.dol.toFixed(2));$('tpM').previousElementSibling.textContent='You put in';$('tpX').previousElementSibling.textContent='Sell at';setT('tpX',q&&md==='scalp'?x2d(1/q):'hold');setT('tpK',bid?x2d(1/bid):'—');
+    if(key!==tKey){if(tKey&&/TAKE|LOSING/.test(b))beep(3);tKey=key}return}
+  $('tpI').textContent="I'm in";$('tpO').hidden=false;$('tpM').previousElementSibling.textContent='Max bet';$('tpX').previousElementSibling.textContent='Only at';
+  const all=[],off=[];let ready=0;for(const c of SCO){const v=live(c);if(!v)continue;ready++;const t=tKind(v.calls.e8?v.calls.e8.dir:0,v.calls.sn?v.calls.sn.dir:0);if(!t)continue;const[a,n]=st[t[0]],r=n?a/n:0;if(n<TPN||r<TPR)continue;const h=v.ch(t[1]);if(left<1.5)continue;(h>=TPR?all:off).push({c,k:t[0],d:t[1],a,n,r,h,ch:Math.min(r,h)})}
+  all.sort((x,y)=>y.ch-x.ch);const p=all[0],bal=tBal(),un=myD&&myD.bal>=0;
+  if(!p){hid(['tpG','tpF','tpA','tpW','tpP'],true);tKey='';const o=off[0];tShow('','',!ready?'Loading prices for all four coins…':o?`${o.c} had ${o.d>0?'an Up':'a Down'} call, but it slipped to about ${pct(o.h)}. Skip it.`:left<1.5?'Too late this round. Next one starts in '+mmss(left*60)+'.':'Nothing fits your 80% rule right now. Watching all four coins.','80%+ only');return}
+  tPrice(p.c,ws);const k=kp(p.c),ask=k?(p.d>0?k.ya:k.na):null,min=tBe(p.ch),bad=ask&&1/ask<min,key=ws+p.c+p.d,scal=ask?1/ask>=TPMIN:null;
+  tShow(bad?'':p.d>0?'u':'d',bad?`SKIP ${p.c}`:`${p.d>0?'▲':'▼'} ${p.c} ${p.d>0?'UP':'DOWN'}`,bad?`The call is strong (${pct(p.r)}), but Kalshi pays too little for it.`:`${TKN[p.k]}: right ${pct(p.r)} (${p.a} of ${p.n}). About ${pct(p.h)} now. ${ask&&p.h-ask>.2?'⚠ Kalshi thinks this is much less likely, so check the target first. ':''}${md==='hold'?'Plan: hold to the end.':scal===false?'Too low to scalp 20%, so this one is hold to the end.':scal?'Plan: sell at +20%, or hold if it reaches '+pct(TPH)+'.':`Plan: sell at +20% if you get ${x2(TPMIN)} or better. Below that, 20% isn't possible, so it's a hold.`}`,mmss(left*60)+' left');
+  hid(['tpG','tpA','tpF','tpP'],false);hid(['tpW'],!!un);setT('tpM',bal>0?'$'+(Math.floor(bal*TPQ*100)/100).toFixed(2):'add balance');setT('tpX',x2(min)+'+');setT('tpK',ask?x2d(1/ask):'check');$('tpO').href=tUrl(p.c,now);$('tp').dataset.c=p.c;$('tp').dataset.d=p.d;
+  if(key!==tKey){tKey=key;$('tpD').value='';$('tpE').value='';if(!bad)beep(2)}}
+$('tpI').onclick=()=>{if(tIn){tIn=null;try{localStorage.removeItem('top-in')}catch(e){}tKey='';return topLoop()}
+  const d=parseFloat($('tpD').value),m=parseFloat($('tpE').value),lim=Math.floor(tBal()*TPQ*100)/100;if(!(d>0)||!(m>1)){(d>0?$('tpE'):$('tpD')).focus();return}
+  if(lim>0&&d>lim+.001&&!confirm(`$${d.toFixed(2)} is over your quarter limit of $${lim.toFixed(2)}. Track it anyway?`))return;tIn={c:$('tp').dataset.c,dir:+$('tp').dataset.d,dol:d,mx:m,win:Math.floor(Date.now()/W)*W,plan:tMode};sPut('top-in',tIn);tKey='';topLoop()};
+try{$('tpQ').value=localStorage.getItem('top-bal')||''}catch(e){}$('tpQ').oninput=()=>{try{localStorage.setItem('top-bal',$('tpQ').value)}catch(e){}topLoop()};
+$('tpS2').onclick=()=>tSetMode('scalp');$('tpH2').onclick=()=>tSetMode('hold');
+setInterval(()=>{try{topLoop()}catch(e){console.error(e)}},1000);
 
 </script>
 </body></html>
