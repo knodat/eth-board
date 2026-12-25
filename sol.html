@@ -78,10 +78,11 @@ input:focus,select:focus,button:focus-visible{outline-color:#bb60fb}
 .wr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:2px 10px;align-items:center;padding:5px 0;font-size:14px;color:#eaddf3}
 .wr i{height:8px;border-radius:999px;background:#3d254d;overflow:hidden}.wr i b{display:block;height:100%}.wr small{grid-column:1/-1;color:#b59fc4;font-size:12px}
 .miss{margin:0;padding-left:18px;font-size:14px;color:#eaddf3}.miss li{margin:4px 0}
+.stk{display:block;font-style:normal;font-weight:800;font-size:15px;margin:2px 0}.stk.w{color:#2ee6a6}.stk.l{color:#ff5c7a}
 .today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .today div{background:#2a1837;border-radius:10px;padding:10px}.today span{display:block;font-size:12px;color:#b59fc4}.today b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.today small{color:#b59fc4;font-size:12px}
 .days{margin-top:10px;font-size:14px}.days td,.days th{border-color:#3d254d;color:#eaddf3}
-.nav3{display:flex;gap:8px;margin-bottom:12px}.nav3 a{flex:1;text-align:center;padding:10px;border-radius:999px;border:1px solid #57356e;background:#21132b;color:#ead8f6;text-decoration:none;font-weight:700}.nav3 a[aria-current]{background:#bb60fb;color:#13091a;border-color:#bb60fb}.nav3 a:focus-visible{outline:3px solid #bb60fb;outline-offset:2px}
+.bbtn{margin-left:auto;display:flex;flex-direction:column;gap:5px;flex:none}.brand .bbtn button,.bbtn a{margin:0;font-size:12px;font-weight:700;line-height:1;padding:7px 10px;min-height:32px;border-radius:999px;display:grid;place-items:center;white-space:nowrap}.bbtn a{background:#2ee6a6;color:#06140e;text-decoration:none}.bbtn a:focus-visible{outline:3px solid #2ee6a6;outline-offset:2px}.nav3{display:flex;gap:8px;margin-bottom:12px}.nav3 a{flex:1;text-align:center;padding:10px;border-radius:999px;border:1px solid #57356e;background:#21132b;color:#ead8f6;text-decoration:none;font-weight:700}.nav3 a[aria-current]{background:#bb60fb;color:#13091a;border-color:#bb60fb}.nav3 a:focus-visible{outline:3px solid #bb60fb;outline-offset:2px}
 .top8{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;margin-bottom:10px}@media(max-width:700px){.top8{grid-template-columns:minmax(0,1fr)}}
 .top8 .bg{font-size:clamp(40px,12vw,64px)}.top8 #eB{font-size:clamp(32px,9vw,46px)}
 .top8 .fine{margin-top:8px;font-size:13px;line-height:1.45;color:#b59fc4}
@@ -93,7 +94,6 @@ input:focus,select:focus,button:focus-visible{outline-color:#bb60fb}
 .sgr{display:grid;gap:6px;margin-top:10px}.sgr div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:14px;border-top:1px solid rgba(255,255,255,.1);padding-top:6px}.sgr small{font-size:13px;opacity:.8;text-align:right}
 .cc.sup{border-color:#ffd34d;box-shadow:0 0 34px -6px #ffd34d}.cc.sup .bg{color:#ffd34d}
 .top8 #suB{font-size:clamp(30px,8.4vw,44px)}
-.supb{font:inherit;font-size:13px;font-weight:700;margin-top:10px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid #ffd34d;background:transparent;color:#ffd34d;cursor:pointer}
 #supO{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:calc(16px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));background:rgba(4,4,8,.66);-webkit-backdrop-filter:blur(9px) saturate(1.3);backdrop-filter:blur(9px) saturate(1.3);color:#f4f5f8;overflow:auto;animation:sbg .2s ease-out}
 #supO[hidden]{display:none}@keyframes sbg{from{opacity:0}}
 .sin{--c:#ffd34d;position:relative;width:100%;max-width:348px;padding:16px;border-radius:6px;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 17%,#0b0c10),#0b0c10 58%);box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 34%,transparent),0 0 60px -10px var(--c);animation:slock .38s cubic-bezier(.2,1.25,.4,1)}@keyframes slock{from{transform:scale(1.35);opacity:0}}
@@ -108,7 +108,7 @@ input:focus,select:focus,button:focus-visible{outline-color:#bb60fb}
 .spl{display:flex;gap:8px;margin-top:10px}.spl div{flex:1;border-left:2px solid var(--k);padding-left:9px;font-size:13px;color:#aeb1bd;line-height:1.3}.spl b{display:block;font-size:20px;color:#f4f5f8;font-variant-numeric:tabular-nums}
 .sal a{display:inline-block;padding:11px 0 3px;font-size:14px;font-weight:700;color:var(--k)}
 .sbar button{display:block;width:100%;font:inherit;font-size:16px;font-weight:800;min-height:46px;margin-top:4px;border:0;border-radius:4px;background:var(--c);color:#0a0a0c;cursor:pointer}
-.sbar button:focus-visible,.supb:focus-visible,.sal a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sbar button:focus-visible,.sal a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 </head><body>
 <div id="supO" role="alertdialog" aria-modal="true" aria-labelledby="supT" hidden><div class="sin"><div class="stt" id="supT">⚡ SUPER ALERT</div><div id="supL"></div><div class="sbar"><button type="button" id="supX">Got it</button></div></div></div>
@@ -137,11 +137,11 @@ input:focus,select:focus,button:focus-visible{outline-color:#bb60fb}
 .live .note{color:#b59fc4}
 </style>
 <section class="band live"><div class="wrap">
-<div class="brand"><span class="logo" aria-hidden="true">◎</span><div><b>SOL SNIPER</b><small>15-min board · learns every round</small></div><button id="nSound" type="button" aria-label="Alert sound">🔈 Off</button></div>
+<div class="brand"><span class="logo" aria-hidden="true">◎</span><div><b>SOL SNIPER</b><small>15-min board · learns every round</small></div><div class="bbtn"><a id="kGo" href="https://kalshi.com/markets/kxsol15m" aria-label="Open the live SOL 15-minute market on Kalshi">Kalshi ↗</a><button id="nSound" type="button" aria-label="Alert sound">🔈 Off</button></div></div>
 <nav class="nav3" aria-label="Boards"><a href="index.html">ETH</a><a href="btc.html">BTC</a><a href="xrp.html">XRP</a><a href="sol.html" aria-current="page">SOL</a></nav>
 <div class="top8" aria-live="polite">
 <div class="cc" id="c8"><div class="lb"><span>8-MIN CLAUDE DECISION</span><span id="c8T"> </span></div><div class="bg" id="c8B">—</div><div class="sb" id="c8S">Loading prices and candles…</div><div class="fine" id="c8F"> </div></div>
-<div class="cc" id="suC"><div class="lb"><span>⚡ SUPER ALERT</span><span id="suN"> </span></div><div class="bg" id="suB">WATCHING</div><div class="sb" id="suS">Loading all four coins…</div><div class="sgr" id="suG"></div><div class="fine" id="suF"> </div><button type="button" class="supb" id="suT">See a sample alert</button></div>
+<div class="cc" id="suC"><div class="lb"><span>⚡ SUPER ALERT</span><span id="suN"> </span></div><div class="bg" id="suB">WATCHING</div><div class="sb" id="suS">Loading all four coins…</div><div class="sgr" id="suG"></div><div class="fine" id="suF"> </div></div>
 </div>
 <div class="calls" aria-live="polite">
 <div class="cc" id="nSn"><div class="lb"><span>🎯 SNIPER CALL</span><span id="nSnT"> </span></div><div class="bg" id="nSnB">WAIT</div><div class="sb" id="nSnS">Loading prices and candles…</div></div>
@@ -222,7 +222,7 @@ input:focus,select:focus,button:focus-visible{outline-color:#bb60fb}
 <div class="np"><h3>🛡 SNIPER CHECKS</h3><p class="nsub">Every check has to pass before the Sniper fires. The odds bar moves on its own: a miss raises it, a winning streak lowers it.</p><ul class="chk" id="nChecks"><li><span>…</span><span>Loading</span><small></small></li></ul></div>
 <div class="np"><h3>🕯 CANDLE READ</h3><div id="nCandle" class="nsub">Loading candles…</div></div>
 <div class="np"><h3>🧠 WHAT IT'S LEARNED</h3><p class="nsub" id="nBrainS">Warming up…</p><div id="nW"></div><h4>Mistakes it learned from</h4><ul class="miss" id="nMiss"><li>No misses logged yet.</li></ul></div>
-<div class="np"><h3>📅 TODAY'S RECORD</h3><p class="nsub">Starts fresh at midnight. Past days stay listed below, and what it learned carries over to the next day.</p><div class="today" id="nToday"></div><div class="dayw"><table class="days"><thead><tr><th>Day</th><th>8-min</th><th>10-min</th><th>Sniper</th><th>Early</th></tr></thead><tbody id="nDays"></tbody></table></div></div>
+<div class="np"><h3>📅 TODAY'S RECORD</h3><p class="nsub">Starts fresh at midnight. Past days stay listed below, and what it learned carries over to the next day. W or L with a number is the current streak, and it carries past midnight: 🔥 is 5+ wins in a row, 🥶 is 2+ losses in a row.</p><div class="today" id="nToday"></div><div class="dayw"><table class="days"><thead><tr><th>Day</th><th>8-min</th><th>10-min</th><th>Sniper</th><th>Early</th></tr></thead><tbody id="nDays"></tbody></table></div></div>
 <div class="log"><table><thead><tr><th>Minute</th><th>SOL</th><th>vs target</th><th>Fair Yes</th><th>Flip chance</th><th>Kalshi Yes</th><th>Signal</th></tr></thead><tbody id="logb"><tr><td colspan="7">Fills in once a minute for this round.</td></tr></tbody></table></div>
 <p class="note">Prices are the middle of Bitstamp, Coinbase and Kraken (three of the exchanges in the CF Benchmarks index Kalshi settles on), with Crypto.com as a backup. Kalshi settles on a CF Benchmarks average, which can differ by a few cents. The auto target is an estimate, so paste Kalshi's Target Price when you trade.</p>
 </div></section>
@@ -428,6 +428,9 @@ function indicators(S,left){
   out.push(`<div class="row"><span class="k">Breakout chance by close<small>past the 30-minute high ${rH.toFixed(DP)} / low ${rL.toFixed(DP)}</small></span><span class="pill w">↑ ${(bU*100).toFixed(0)}% · ↓ ${(bD*100).toFixed(0)}%</span></div>`);
   const tot=up+dn||1,bs=Math.round(100*up/8),ss=Math.round(100*dn/8);
   $('bs').textContent=bs;$('ss').textContent=ss;$('bsb').style.width=bs+'%';$('ssb').style.width=ss+'%';
+  // Display order only: most to least important. Scores above are not affected.
+  const ORD=['Breakout chance by close','ADX','Volume','Reversal zones','Structure','Market trend','Supertrend','Higher-timeframe trend','Reversal signal'],rk=h=>{const i=ORD.findIndex(k=>h.includes('<span class="k">'+k+'<'));return i<0?99:i};
+  out.sort((x,y)=>rk(x)-rk(y));
   $('indRows').innerHTML=out.join('');
   return up-dn}
 let fairNow=50,indNet=0,flipNow=null,mkAt=0,logWin=0,logMin=-1,rows=[],cur={call:'WAIT'};
@@ -923,10 +926,16 @@ $('nSound').onclick=()=>{soundOn=!soundOn;try{actx=actx||new(window.AudioContext
 function renderStrip(S,Tg){const ws=Math.floor(Date.now()/W)*W,past=rounds.filter(r=>r.t<ws).slice(-7);
   let h=past.map(r=>`<div class="${r.up?'u':'d'}">${hm0(r.t)}<b>${r.up?'▲':'▼'}</b>${r.ten?((r.ten>0)===r.up?'✓ call':'✗ call'):'&nbsp;'}</div>`).join('');
   const nu=S&&Tg?S>=Tg.v:null;h+=`<div class="now ${nu==null?'':nu?'u':'d'}">${hm0(ws)}<b>${nu==null?'–':nu?'▲':'▼'}</b>now</div>`;setH('nStrip',h)}
+/* win / loss streak per call type, newest settled round first. Hot = 5+ wins in a row, cold = 2+ losses in a row */
+const HOT=5,COLD=2;
+function streakOf(f){const ws=Math.floor(Date.now()/W)*W,a=rounds.filter(r=>r.t<ws).sort((x,y)=>y.t-x.t);let n=0,s=0;for(const r of a){const c=f==='e8'?(r.e8||(v8Cloud?0:r8[r.t])):r[f];if(!c)continue;const ok=(c>0)===r.up?1:-1;if(!s)s=ok;if(ok!==s)break;n++}return s*n}
+const stkT=n=>!n?'':n>0?`${n>=HOT?'🔥 ':''}W${n}`:`${-n>=COLD?'🥶 ':''}L${-n}`;
+const stkS=f=>{const t=stkT(streakOf(f));return t?' · '+t:''};
+const stkH=f=>{const n=streakOf(f);return n?`<em class="stk ${n>0?'w':'l'}">${stkT(n)}</em>`:''};
 function renderRecords(){const k=dkey(Date.now()),d=dayRec(k),mi=mineOf(k),acc=r=>r.w+r.l?pct(r.w/(r.w+r.l)):'—';
-  setH('nToday',`<div><span>8-min decision</span><b>${rec8(k,'e8').w}W ${rec8(k,'e8').l}L</b><small>${acc(rec8(k,'e8'))}</small></div><div><span>10-min calls</span><b>${d.ten.w}W ${d.ten.l}L</b><small>${acc(d.ten)}</small></div><div><span>Sniper calls</span><b>${d.snipe.w}W ${d.snipe.l}L</b><small>${acc(d.snipe)}</small></div><div><span>Early warnings</span><b>${rec8(k,'early').w}W ${rec8(k,'early').l}L</b><small>${acc(rec8(k,'early'))}</small></div><div><span>Super alerts</span><b>${supDay(k).w}W ${supDay(k).n-supDay(k).w}L</b><small>${supDay(k).b} of ${supDay(k).n} got back to target · all coins</small></div>`);
+  setH('nToday',`<div><span>8-min decision</span><b>${rec8(k,'e8').w}W ${rec8(k,'e8').l}L</b>${stkH('e8')}<small>${acc(rec8(k,'e8'))}</small></div><div><span>10-min calls</span><b>${d.ten.w}W ${d.ten.l}L</b>${stkH('ten')}<small>${acc(d.ten)}</small></div><div><span>Sniper calls</span><b>${d.snipe.w}W ${d.snipe.l}L</b>${stkH('sn')}<small>${acc(d.snipe)}</small></div><div><span>Early warnings</span><b>${rec8(k,'early').w}W ${rec8(k,'early').l}L</b><small>${acc(rec8(k,'early'))}</small></div><div><span>Super alerts</span><b>${supDay(k).w}W ${supDay(k).n-supDay(k).w}L</b><small>${supDay(k).b} of ${supDay(k).n} got back to target · all coins</small></div>`);
   setH('nDays',[...new Set([...Object.keys(days),...Object.keys(mineDays),...(v8Cloud?[]:Object.keys(d8))])].sort().reverse().slice(0,14).map(x=>{const r=days[x]||{ten:{w:0,l:0},snipe:{w:0,l:0}},q=mineOf(x);return `<tr><td>${x===k?'Today':x.slice(5)}</td><td>${rec8(x,'e8').w}-${rec8(x,'e8').l} (${acc(rec8(x,'e8'))})</td><td>${r.ten.w}-${r.ten.l} (${acc(r.ten)})</td><td>${r.snipe.w}-${r.snipe.l} (${acc(r.snipe)})</td><td>${rec8(x,'early').w}-${rec8(x,'early').l} (${acc(rec8(x,'early'))})</td></tr>`}).join(''));
-  setT('nSnT',`Today ${d.snipe.w}W ${d.snipe.l}L`);setT('nTenT',`Today ${d.ten.w}W ${d.ten.l}L`)}
+  setT('nSnT',`Today ${d.snipe.w}W ${d.snipe.l}L${stkS('sn')}`);setT('nTenT',`Today ${d.ten.w}W ${d.ten.l}L${stkS('ten')}`)}
 function renderBrain(){const ks=FT.slice().sort((a,b)=>Math.abs(brain.w[b])-Math.abs(brain.w[a]));
   setH('nW',ks.map(k=>{const w=brain.w[k],t=w>.25?'trusts it':w>.08?'uses it a little':w<-.08?'fades it (bets the opposite)':'mostly ignoring it';
     return `<div class="wr"><span>${FN[k]}</span><i><b style="width:${Math.min(100,Math.abs(w)/1.5*100).toFixed(0)}%;background:${w>=0?'#bb60fb':'#ff5c7a'}"></b></i><small>${t}</small></div>`}).join(''));
@@ -942,7 +951,7 @@ function loop8(now,ws){
   const S=price(),Tg=target(),left=(ws+W-now)/60000,base=C8.fill(fullC.length>candles.length?fullC:candles),day=dkey(now);
   C8.newDay(V8,day);
   if(now-ntAt>5000){ntAt=now;renderNotes(day)}
-  setT('c8T',`Today ${rec8(day,'e8').w}W ${rec8(day,'e8').l}L`);setT('eT',`Today ${rec8(day,'early').w}W ${rec8(day,'early').l}L`);
+  setT('c8T',`Today ${rec8(day,'e8').w}W ${rec8(day,'e8').l}L${stkS('e8')}`);setT('eT',`Today ${rec8(day,'early').w}W ${rec8(day,'early').l}L`);
   if(!S||!Tg||base.length<36||now-lastAt>60000){setT('c8S',!S||base.length<36?'Loading prices and candles…':'Price feed paused. Waiting for a live price…');return}
   const a=C8.closed(base,ticks,now);
   if(!v8Cloud&&now-walkAt>30000){walkAt=now;C8.walk(V8,a,ws,pend8,3000);NS.set('v8',C8.pack(V8))}
@@ -974,6 +983,12 @@ function renderNotes(day){const d=days[day]||{},R=rounds.map(r=>({...r,e8:r.e8||
   setH('ntL',li(n.learned));setH('ntI',li(n.improving));setH('ntK',li(n.look)+'<li>A high win rate only pays if the multiplier is good enough. A 75% call needs better than about 1.36x to come out ahead after fees.</li>');
   setT('ntS',`${new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})}. Written from the board's own results and updated after every round.`)}
 
+/* ---- Kalshi link: each round's page is named by its closing time in New York ---- */
+function kalshiUrl(ms){const e=new Date((Math.floor(ms/W)+1)*W),q={};for(const x of new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'2-digit',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(e))q[x.type]=x.value;
+  return `https://kalshi.com/markets/kx${cl_}15m/${cl_}-15-min/kx${cl_}15m-${q.year}${q.month.toLowerCase()}${q.day}${q.hour}${q.minute}`}
+function linkTick(){try{$('kGo').href=kalshiUrl(Date.now())}catch(e){}}
+$('kGo').addEventListener('pointerdown',linkTick);
+linkTick();setInterval(linkTick,1000);
 /* ---- main loop ---- */
 let slowAt=0,patAt=0,bfAt=0;
 function nLoop(){
@@ -1095,7 +1110,6 @@ function supShow(list,demo){const o=$('supO'),was=!o.hidden;if(!list.length){if(
   if(!was){o.hidden=false;o.scrollTop=0;document.documentElement.style.overflow='hidden';$('supX').focus({preventScroll:true})}}
 $('supX').onclick=()=>{if(supDemo)supDemo=null;else if(SA){for(const a of Object.values(SA.al))a.seen=1;sPut('sup-state',SA)}supShow([])};
 $('supO').onclick=e=>{if(e.target===$('supO'))$('supX').click()};
-$('suT').onclick=()=>{const S=price()||100,g=S*.0012;supDemo={c:COIN,dir:1,src:['8-MIN CALL'],p:.71,S:S-g,T:S,ch:.24,left:5.7,demo:1};siren()};
 function siren(){if(!soundOn)return;try{for(let i=0;i<10;i++){const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*.2;o.type='square';o.frequency.value=i%2?1320:880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.start(t);o.stop(t+.19)}}catch(e){}}
 function supLoop(){const now=Date.now(),ws=Math.floor(now/W)*W,left=(ws+W-now)/60000,st=supState(ws);let fire=false,dirty=false;const rows=[];
   for(const c of sOth)sFeed(c,now,left);
