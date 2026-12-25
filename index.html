@@ -79,6 +79,7 @@ input:focus,select:focus,button:focus-visible{outline-color:#5f7bf2}
 .wr i{height:8px;border-radius:999px;background:#252b4d;overflow:hidden}.wr i b{display:block;height:100%}.wr small{grid-column:1/-1;color:#9fa4c4;font-size:12px}
 .miss{margin:0;padding-left:18px;font-size:14px;color:#dde0f3}.miss li{margin:4px 0}
 .stk{display:block;font-style:normal;font-weight:800;font-size:15px;margin:2px 0}.stk.w{color:#2ee6a6}.stk.l{color:#ff5c7a}
+.myf{display:flex;gap:8px;margin-top:12px;max-width:420px}.myf button,.mylk{font:inherit;font-weight:700;border-radius:8px;border:0;background:#2ee6a6;color:#06140e;padding:0 18px;min-height:46px;cursor:pointer}.mylk{background:none;border:1px solid var(--line);color:var(--mut);font-size:13px;min-height:36px;margin-top:14px}#myF[hidden]{display:none}#mine .today{margin-top:12px}#mine .today b{font-size:clamp(15px,4.3vw,22px);white-space:nowrap;letter-spacing:-.02em}#mine .gn{color:#2ee6a6}#mine .ls{color:#ff5c7a}#mine h3{font-size:16px;margin:20px 0 6px}
 .today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .today div{background:#181c37;border-radius:10px;padding:10px}.today span{display:block;font-size:12px;color:#9fa4c4}.today b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.today small{color:#9fa4c4;font-size:12px}
 .days{margin-top:10px;font-size:14px}.days td,.days th{border-color:#252b4d;color:#dde0f3}
@@ -306,6 +307,10 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,t
 </ol>
 <p class="warn"><b>Be realistic:</b> this shows where things stand, not where ETH goes next. Nobody can reliably call 15-minute moves, and fees plus the spread beat most scalpers. Start small.</p>
 </div></section>
+
+<section class="band live" id="mine"><div class="wrap"><h2>My trades</h2><p class="note" id="myS">Locked. Only the passcode opens it.</p>
+<form id="myF" class="myf"><input id="myP" type="password" autocomplete="current-password" aria-label="Passcode" placeholder="Passcode"><button type="submit">Unlock</button></form>
+<div id="myB" hidden></div></div></section>
 
 <section class="band live" id="notes"><div class="wrap"><h2>Today's notes</h2><p class="note" id="ntS">Written from the board's own results.</p>
 <div class="nts"><div><h3>What it learned today</h3><ul id="ntL"><li>Loading…</li></ul></div><div><h3>What it's working on</h3><ul id="ntI"><li>Loading…</li></ul></div><div><h3>What to look for</h3><ul id="ntK"><li>Loading…</li></ul></div></div>
@@ -1132,5 +1137,27 @@ function supLoop(){const now=Date.now(),ws=Math.floor(now/W)*W,left=(ws+W-now)/6
   setH('suG',rows.map(([c,m,t])=>`<div><b style="color:${SCL[c]}">${c}</b><span class="${m?m.dir>0?'upc':'dnc':''}">${m?(m.dir>0?'▲ UP ':'▼ DOWN ')+(m.p?pct(m.p):''):'—'}</span><small class="num">${t}</small></div>`).join(''));
   setT('suF',r.n>=20?`Past alerts: got back to target ${pct(r.b/r.n)}, won ${pct(r.w/r.n)}, when the odds said ${pct(r.p/r.n)} (${r.n.toLocaleString('en-US')} alerts).`:'Its record shows here once the cloud tracker has tested it.')}
 setInterval(()=>{try{supLoop()}catch(e){console.error(e)}},1000);
+/* ---- My trades: the tracker saves them encrypted, and only the passcode opens them here ---- */
+let myK=null,myD=null;const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),MYS='my-trades-key';
+const MYT={off:'Not set up yet.',missing:'Setup is missing a piece: it needs the key ID, the private key and a passcode.',short:'The passcode is too short. Use 10 characters or more.',badkey:'The private key was not pasted in full.',canwrite:'That Kalshi key is allowed to trade, so it was not used. Make a read-only key.',unknown:'Could not confirm that the key is read-only, so it was not used.',denied:'Kalshi turned the key down. Check the key ID and private key.'};
+const usd2=v=>(v<0?'−$':'+$')+Math.abs(v).toFixed(2),myc=v=>v>0?'gn':v<0?'ls':'';
+async function myGet(){const r=await fetch(`https://raw.githubusercontent.com/${CLOUD_REPO}/data/me.json?t=${Math.floor(Date.now()/60000)}`,{cache:'no-store'});if(r.status===404)return{status:'off'};if(!r.ok)throw 0;return r.json()}
+async function myOpen(d,k){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d.iv)},k,b64(d.box))))}
+async function myKey(code,d){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64(d.salt),iterations:d.iter},m,256))}
+const myImp=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+function myStats(a){const w=a.filter(x=>x.pl>0).length,l=a.filter(x=>x.pl<0).length;return{n:a.length,w,l,pl:a.reduce((s,x)=>s+x.pl,0)}}
+function myShow(){const all=myD.trades,a=all.filter(x=>x.pl!=null),k=dkey(Date.now()),wk=Date.now()-7*864e5,op=all.length-a.length;
+  let st=0;for(const x of a){const s=Math.sign(x.pl);if(!s)continue;if(st&&Math.sign(st)!==s)break;st+=s}
+  const box=(n,q)=>{const s=myStats(q);return `<div><span>${n}</span><b class="${myc(s.pl)}">${usd2(s.pl)}</b><small>${s.w}W ${s.l}L</small></div>`},row=(n,q)=>{const s=myStats(q);return `<tr><td>${n}</td><td>${s.w}-${s.l}${s.w+s.l?` (${pct(s.w/(s.w+s.l))})`:''}</td><td class="${myc(s.pl)}">${usd2(s.pl)}</td></tr>`};
+  const cl=(i,n)=>{const w=a.filter(x=>x.k&&x.k[i]&&x.k[i]===x.s),g=a.filter(x=>x.k&&x.k[i]&&x.k[i]!==x.s);return(w.length?row('With '+n,w):'')+(g.length?row('Against '+n,g):'')},cr=cl(2,'Sniper')+cl(0,'8-min')+cl(1,'10-min');
+  const tb=(h,b)=>`<div class="dayw"><table class="days"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${b}</tbody></table></div>`;
+  setH('myB',a.length||op?`<div class="today">${box('Today',a.filter(x=>dkey(x.t)===k))}${box('Last 7 days',a.filter(x=>x.t>wk))}${box('Last 30 days',a)}</div>${st?`<em class="stk ${st>0?'w':'l'}" style="margin-top:12px">${stkT(st)} streak</em>`:''}${op?`<p class="note">${op} still open, not counted yet.</p>`:''}<h3>By coin</h3>${tb(['Coin','W-L','Profit'],SCO.map(c=>row(c,a.filter(x=>x.c===c))).join(''))}${cr?`<h3>With or against the calls</h3>${tb(['You bet','W-L','Profit'],cr)}`:''}<h3>Latest</h3>${tb(['Round','Bet','Profit'],all.slice(0,10).map(x=>`<tr><td>${x.c} ${new Date(x.t).toLocaleDateString([],{month:'numeric',day:'numeric'})} ${hm(x.t)}</td><td>${x.s>0?'▲ Up':'▼ Down'}${x.x?' '+x.x.toFixed(2)+'x':''}${x.sold?' · sold early':''}</td><td class="${x.pl==null?'':myc(x.pl)}">${x.pl==null?'open':usd2(x.pl)}</td></tr>`).join(''))}<button type="button" class="mylk" id="myL">Lock on this phone</button>`:'<p class="note">No 15-minute trades found in the last 30 days.</p><button type="button" class="mylk" id="myL">Lock on this phone</button>');
+  $('myB').hidden=false;$('myF').hidden=true;setT('myS','Only your BTC, ETH, XRP and SOL 15-minute trades, fees included. Last change '+hm(myD.at)+'.');
+  $('myL').onclick=()=>{myK=myD=null;try{localStorage.removeItem(MYS)}catch(e){}$('myB').hidden=true;setH('myB','');$('myF').hidden=false;setT('myS','Locked. Only the passcode opens it.')}}
+async function myLoad(){if(!myK)return;const k=myK;try{const d=await myGet();if(d.status!=='on')return setT('myS',MYT[d.status]||'Not ready yet.');const o=await myOpen(d,k);if(myK!==k)return;myD=o;myShow()}catch(e){if(e&&e.name==='OperationError'){myK=null;try{localStorage.removeItem(MYS)}catch(x){}$('myB').hidden=true;$('myF').hidden=false;setT('myS','The passcode changed. Type the new one.')}}}
+$('myF').onsubmit=async e=>{e.preventDefault();const p=$('myP').value.trim();if(!p)return;setT('myS','Unlocking…');let d;try{d=await myGet()}catch(x){return setT('myS','Could not reach the saved trades. Try again in a minute.')}
+  if(d.status!=='on')return setT('myS',MYT[d.status]||'Not ready yet.');try{const raw=await myKey(p,d),k=await myImp(raw);myD=await myOpen(d,k);myK=k;$('myP').value='';try{localStorage.setItem(MYS,btoa(String.fromCharCode(...raw)))}catch(x){}myShow()}catch(x){setT('myS','Wrong passcode.')}};
+(async()=>{let s=null;try{s=localStorage.getItem(MYS)}catch(e){}if(s)try{myK=await myImp(b64(s));myLoad()}catch(e){}})();setInterval(myLoad,120000);
+
 </script>
 </body></html>

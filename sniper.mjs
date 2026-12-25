@@ -3,6 +3,7 @@
 // scores them, learns from every round and saves everything to the "data" branch.
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
+import { meTick } from './me.mjs';
 
 const W = 900000, T0 = Date.now();
 const RUN_MS = (+process.env.RUN_MINUTES || 55) * 60000;
@@ -358,10 +359,13 @@ for (const c of COINS) { const f = `${DIR}/${c.toLowerCase()}.json`; let d = bla
 console.log(`Tracking ${COINS.join(' + ')} for ${RUN_MS/60000} min`);
 for (const c of COINS) { try { await study(st[c]); } catch (e) { console.log(c, 'study error:', e.message); } }
 for (const c of COINS) { try { await supStudy(st[c]); } catch (e) { console.log(c, 'super alert homework error:', e.message); } }
-let lastPush = 0;
+let lastPush = 0, meAt = 0, meNew = false;
+const meCalls = (c, t) => { const r = st[c] && st[c].d.rounds.find(x => x.t === t); return r && (r.e8 || r.ten || r.sn) ? [r.e8 || 0, r.ten || 0, r.sn || 0] : null; };
 while (Date.now()-T0 < RUN_MS) {
   const t = Date.now(); let ev = false;
   await Promise.all(COINS.map(async c => { try { await step(st[c]); } catch (e) { console.log(c, 'step error:', e.message); } if (st[c].event) { ev = true; st[c].event = false; } }));
+  if (Date.now()-meAt > 120000) { meAt = Date.now(); meTick(DIR, meCalls).then(x => { if (x) meNew = true; }, () => {}); }
+  if (meNew) { ev = true; meNew = false; }
   if (ev || Date.now()-lastPush > 300000) { for (const c of COINS) save(st[c]); push('tracker ' + new Date().toISOString()); lastPush = Date.now(); }
   await sleep(Math.max(1000, 10000-(Date.now()-t)));
 }
