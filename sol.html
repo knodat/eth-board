@@ -406,23 +406,24 @@ function indicators(S,left){
   const a=candles;if(a.length<30||!S)return;
   const cl=a.map(x=>x.c);const out=[];let up=0,dn=0;
   const pill=(v,t)=>`<span class="pill ${v>0?'u':v<0?'d':'w'}">${t}</span>`;
-  const add=(k,sub,v,t,w=1)=>{out.push(`<div class="row"><span class="k">${k}<small>${sub}</small></span>${pill(v,t)}</div>`);if(v>0)up+=w;else if(v<0)dn+=w};
+  const add=(k,sub,v,t,w=1,c=v)=>{/* v is scored, c is only the colour */out.push(`<div class="row"><span class="k">${k}<small>${sub}</small></span>${pill(c,t)}</div>`);if(v>0)up+=w;else if(v<0)dn+=w};
   const mt=trendOf(a);add('Market trend','1-minute, fast vs slow average',mt,mt>0?'Bullish':mt<0?'Bearish':'Mixed');
   const t5=trendOf(htf['5m']),t1=trendOf(htf['1h']);
-  add('Higher-timeframe trend','5-minute and 1-hour',t5===t1?t5:0,(t5===t1?(t5>0?'Bullish':t5<0?'Bearish':'Mixed'):'Mixed')+` · 5m ${t5>0?'↑':t5<0?'↓':'–'} · 1h ${t1>0?'↑':t1<0?'↓':'–'}`,1.5);
+  const tl=Math.sign(t5+t1);add('Higher-timeframe trend','5-minute and 1-hour',t5===t1?t5:0,(t5===t1?(t5>0?'Bullish':t5<0?'Bearish':'Mixed'):tl>0?'Leaning up':tl<0?'Leaning down':'Mixed')+` · 5m ${t5>0?'↑':t5<0?'↓':'–'} · 1h ${t1>0?'↑':t1<0?'↓':'–'}`,1.5,tl);
   const pv=pivots(a);let st=0,stT='Range';if(pv.H.length>=2&&pv.L.length>=2){const h1=pv.H.at(-1).h,h0=pv.H.at(-2).h,l1=pv.L.at(-1).l,l0=pv.L.at(-2).l;if(h1>h0&&l1>l0){st=1;stT='Higher highs & lows'}else if(h1<h0&&l1<l0){st=-1;stT='Lower highs & lows'}}
   add('Structure','swing highs and lows, 1-minute',st,stT);
   const ax=adx(a);if(ax){const dir=ax.pi>ax.mi?1:-1,strong=ax.adx>=25;add('ADX',`trend strength ${ax.adx.toFixed(0)} (25+ is a real trend)`,strong?dir:0,strong?(dir>0?'Strong up':'Strong down'):'Weak / choppy',strong?1:0)}
   if(st1&&st3){const v=st1.d===st3.d?st1.d:0;add('Supertrend','1-minute and 3-minute, ATR 10 × 3',v,v>0?'Up':v<0?'Down':'Split',1.5)}
   const r=rsi(cl),last=a.at(-1),bull=last.c>last.o;let rv=0,rvT='None';
   if(r!=null){if(r>=70){rv=bull?0:-1;rvT=`Overbought (RSI ${r.toFixed(0)})${bull?'':' · turning down'}`}else if(r<=30){rv=bull?1:0;rvT=`Oversold (RSI ${r.toFixed(0)})${bull?' · turning up':''}`}else rvT=`None (RSI ${r.toFixed(0)})`}
-  add('Reversal signal','RSI extremes with a turning candle',rv,rvT);
+  add('Reversal signal','RSI extremes with a turning candle',rv,rvT,1,r==null?0:r>=70?-1:r<=30?1:0);
   const vs=a.slice(-21,-1),av=vs.reduce((s,x)=>s+x.v,0)/vs.length,vr=av?last.v/av:1,vdir=vr>=1.5?(bull?1:-1):0;
   add('Volume',`last minute vs 20-minute average`,vdir,`${vr.toFixed(1)}× ${vr>=1.5?(bull?'buyers':'sellers'):'normal'}`);
   const h5=htf['5m'];let zH=null,zL=null;
   if(h5.length>10){const p5=pivots(h5);zH=p5.H.map(x=>x.h).filter(x=>x>S).sort((x,y)=>x-y)[0]??null;zL=p5.L.map(x=>x.l).filter(x=>x<S).sort((x,y)=>y-x)[0]??null}
   zones={zH,zL};
-  out.push(`<div class="row"><span class="k">Reversal zones<small>nearest 5-minute swing levels</small></span><span class="pill w">${zH?'↑ '+zH.toFixed(DP):'–'} · ${zL?'↓ '+zL.toFixed(DP):'–'}</span></div>`);
+  const zP=zH&&zL?(S-zL)/(zH-zL):.5,zC=zP<=.35?'u':zP>=.65?'d':'w'; /* near the level below = bounce up, near the level above = drop */
+  out.push(`<div class="row"><span class="k">Reversal zones<small>nearest 5-minute swing levels</small></span><span class="pill ${zC}">${zH?'↑ '+zH.toFixed(DP):'–'} · ${zL?'↓ '+zL.toFixed(DP):'–'}</span></div>`);
   const rg=a.slice(-30),rH=Math.max(...rg.map(x=>x.h)),rL=Math.min(...rg.map(x=>x.l)),t=Math.max(left,0.05),cp=lv=>Math.min(1,2*Phi(-Math.abs(Math.log(lv/S))/(sigma*Math.sqrt(t))));
   const bU=cp(rH),bD=cp(rL),bGap=Math.round(bU*100)-Math.round(bD*100); /* colour only, not scored */
   out.push(`<div class="row"><span class="k">Breakout chance by close<small>past the 30-minute high ${rH.toFixed(DP)} / low ${rL.toFixed(DP)}</small></span><span class="pill ${bGap>=5?'u':bGap<=-5?'d':'w'}">↑ ${(bU*100).toFixed(0)}% · ↓ ${(bD*100).toFixed(0)}%</span></div>`);
