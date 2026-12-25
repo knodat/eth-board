@@ -81,7 +81,7 @@ input:focus,select:focus,button:focus-visible{outline-color:#5f7bf2}
 .stk{display:block;font-style:normal;font-weight:800;font-size:15px;margin:2px 0}.stk.w{color:#2ee6a6}.stk.l{color:#ff5c7a}
 .tp{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px;background:var(--card)}.tp.u{border-color:#2ee6a6}.tp.d{border-color:#ff5c7a}.tp.g{border-color:#ffd34d}.tph{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;letter-spacing:.1em}.tph span:last-child{letter-spacing:0;font-weight:600;color:var(--mut);text-align:right}.tpb{font-size:clamp(24px,7vw,34px);font-weight:800;line-height:1.1;margin:6px 0 2px}.tp.u .tpb{color:#2ee6a6}.tp.d .tpb{color:#ff5c7a}.tp.g .tpb{color:#ffd34d}.tps{font-size:14px;color:var(--mut);margin-top:2px}
 .tpg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.tpg small,.tpi label{display:block;font-size:12px;font-weight:500;color:var(--mut);margin:0}.tpg b{font-size:19px;font-variant-numeric:tabular-nums}.tpi{display:flex;gap:8px;margin-top:10px}.tpi label{flex:1}.tpi input{margin-top:4px;min-height:42px;padding:8px 10px}.tpp{display:grid;grid-template-columns:1fr 1fr;margin-top:10px;border:1px solid var(--line);border-radius:999px;padding:3px}.tpp button{font:inherit;font-size:14px;font-weight:700;min-height:38px;border:0;border-radius:999px;background:none;color:var(--mut);cursor:pointer}.tpp button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.tpa{display:flex;gap:8px;margin-top:10px}.tpa a,.tpa button{flex:1;display:grid;place-items:center;min-height:44px;border-radius:999px;font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;border:1px solid #2ee6a6;background:#2ee6a6;color:#06140e}.tpa button{background:none;color:var(--ink);border-color:var(--line)}.tp [hidden]{display:none}
-.myf{display:flex;gap:8px;margin-top:12px;max-width:420px}.myf button,.mylk{font:inherit;font-weight:700;border-radius:8px;border:0;background:#2ee6a6;color:#06140e;padding:0 18px;min-height:46px;cursor:pointer}.mylk{background:none;border:1px solid var(--line);color:var(--mut);font-size:13px;min-height:36px;margin-top:14px}#myF[hidden]{display:none}#mine .today{margin-top:12px}#mine .today b{font-size:clamp(15px,4.3vw,22px);white-space:nowrap;letter-spacing:-.02em}#mine .gn{color:#2ee6a6}#mine .ls{color:#ff5c7a}#mine h3{font-size:16px;margin:20px 0 6px}
+.myf{display:flex;gap:8px;margin-top:12px;max-width:420px}.myf button,.mylk{font:inherit;font-weight:700;border-radius:8px;border:0;background:#2ee6a6;color:#06140e;padding:0 18px;min-height:46px;cursor:pointer}.mylk{background:none;border:1px solid var(--line);color:var(--mut);font-size:13px;min-height:36px;margin-top:14px}#myF[hidden]{display:none}#mine .today{margin-top:12px}#mine .today b{font-size:clamp(15px,4.3vw,22px);white-space:nowrap;letter-spacing:-.02em}#mine .gn,#prac .gn{color:#2ee6a6}#mine .ls,#prac .ls{color:#ff5c7a}#prac .today{margin:12px 0}#mine h3{font-size:16px;margin:20px 0 6px}
 .today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .today div{background:#181c37;border-radius:10px;padding:10px}.today span{display:block;font-size:12px;color:#9fa4c4}.today b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.today small{color:#9fa4c4;font-size:12px}
 .days{margin-top:10px;font-size:14px}.days td,.days th{border-color:#252b4d;color:#dde0f3}
@@ -319,6 +319,8 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,t
 <section class="band live" id="mine"><div class="wrap"><h2>My trades</h2><p class="note" id="myS">Locked. Only the passcode opens it.</p>
 <form id="myF" class="myf"><input id="myP" type="password" autocomplete="current-password" aria-label="Passcode" placeholder="Passcode"><button type="submit">Unlock</button></form>
 <div id="myB" hidden></div></div></section>
+
+<section class="band live" id="prac"><div class="wrap"><h2>Practice mode</h2><p class="note" id="prS">Loading…</p><div id="prB"></div></div></section>
 
 <section class="band live" id="notes"><div class="wrap"><h2>Today's notes</h2><p class="note" id="ntS">Written from the board's own results.</p>
 <div class="nts"><div><h3>What it learned today</h3><ul id="ntL"><li>Loading…</li></ul></div><div><h3>What it's working on</h3><ul id="ntI"><li>Loading…</li></ul></div><div><h3>What to look for</h3><ul id="ntK"><li>Loading…</li></ul></div></div>
@@ -1216,6 +1218,16 @@ $('tpI').onclick=()=>{if(tIn){tIn=null;try{localStorage.removeItem('top-in')}cat
 try{$('tpQ').value=localStorage.getItem('top-bal')||''}catch(e){}$('tpQ').oninput=()=>{try{localStorage.setItem('top-bal',$('tpQ').value)}catch(e){}topLoop()};
 $('tpS2').onclick=()=>tSetMode('scalp');$('tpH2').onclick=()=>tSetMode('hold');
 setInterval(()=>{try{topLoop()}catch(e){console.error(e)}},1000);
+
+/* ---- practice mode: pretend money, run by the cloud tracker ---- */
+async function prLoad(){let d=null;try{const r=await fetch(`https://raw.githubusercontent.com/${CLOUD_REPO}/data/practice.json?t=${Math.floor(Date.now()/60000)}`,{cache:'no-store'});if(r.status===404)return setT('prS','Starts with the next tracker run, within the hour.');d=await r.json()}catch(e){return}
+  const nm={scalp:'Scalp 20%',hold:'Hold to the end'},box=k=>{const a=d[k],v=a.bal+(a.open?a.open.cost:0);return `<div><span>${nm[k]}</span><b class="${v>20.004?'gn':v<19.996?'ls':''}">$${v.toFixed(2)}</b>${a.st?`<em class="stk ${a.st>0?'w':'l'}">${stkT(a.st)}</em>`:''}<small>${a.w}W ${a.l}L${a.open?` · in on ${a.open.c} ${a.open.d>0?'Up':'Down'}`:''}</small></div>`};
+  const log=[...d.scalp.log.map(x=>({...x,k:'Scalp'})),...d.hold.log.map(x=>({...x,k:'Hold'}))].sort((a,b)=>b.t-a.t).slice(0,10);
+  setT('prS',`Pretend money, real Kalshi prices. Each plan started with $20 on ${new Date(d.since).toLocaleDateString([],{month:'short',day:'numeric'})} and bets a quarter per Top Pick. ${d.seen} pick${d.seen===1?'':'s'} so far${d.low?`, ${d.low} skipped because Kalshi paid too little`:''}.${d.px==='no'?' ⚠ Kalshi prices can’t be read right now, so it is paused.':''}`);
+  setH('prB',`<div class="today" style="grid-template-columns:1fr 1fr">${box('scalp')}${box('hold')}</div>${log.length?`<div class="dayw"><table class="days"><thead><tr><th>Round</th><th>Bet</th><th>Plan</th><th>Result</th></tr></thead><tbody>${log.map(x=>`<tr><td>${x.c} ${hm(x.t)}</td><td>${x.d>0?'▲':'▼'} ${x.x.toFixed(2)}x</td><td>${x.k}</td><td class="${myc(x.pl)}">${usd2(x.pl)}</td></tr>`).join('')}</tbody></table></div>`:''}`)}
+prLoad();setInterval(prLoad,120000);
+/* Open Kalshi also copies the max bet, so it can be pasted there */
+$('tpO').addEventListener('click',()=>{const v=($('tpM').textContent||'').replace(/[^0-9.]/g,'');if(!tIn&&+v>0)try{navigator.clipboard.writeText(v).then(()=>{$('tpO').textContent='Copied $'+v+' ✓';setTimeout(()=>{$('tpO').textContent='Open Kalshi ↗'},4000)},()=>{})}catch(e){}});
 
 </script>
 </body></html>

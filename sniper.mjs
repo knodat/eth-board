@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 import { meTick } from './me.mjs';
+import { practice } from './practice.mjs';
 
 const W = 900000, T0 = Date.now();
 const RUN_MS = (+process.env.RUN_MINUTES || 55) * 60000;
@@ -364,6 +365,9 @@ const meCalls = (c, t) => { const r = st[c] && st[c].d.rounds.find(x => x.t === 
 while (Date.now()-T0 < RUN_MS) {
   const t = Date.now(); let ev = false;
   await Promise.all(COINS.map(async c => { try { await step(st[c]); } catch (e) { console.log(c, 'step error:', e.message); } if (st[c].event) { ev = true; st[c].event = false; } }));
+  try { const n = Date.now(), ws = Math.floor(n/W)*W, left = (ws+W-n)/60000, vs = [];
+    for (const c of COINS) { const x = st[c], u = x.d.cur, l = x.ticks.at(-1); if (!u || u.win !== ws || !u.tgt || !l || n-l.t > 30000) continue; const a = C8.closed(C8.fill(x.full), x.ticks, n); if (a.length < 60) continue; const sg = C8.sig(a); vs.push({ c, e: u.e8 ? u.e8.dir : 0, n: u.snipe ? u.snipe.dir : 0, ch: d => Math.min(.99, Math.max(.01, supCheck(l.p, u.tgt, left, sg, d).ch)) }); }
+    practice(DIR, ws, left, vs, COINS.flatMap(c => st[c].d.rounds)).then(x => { if (x) meNew = true; }, e => console.log('practice error:', e.message)); } catch (e) { console.log('practice error:', e.message); }
   if (Date.now()-meAt > 120000) { meAt = Date.now(); meTick(DIR, meCalls).then(x => { if (x) meNew = true; }, () => {}); }
   if (meNew) { ev = true; meNew = false; }
   if (ev || Date.now()-lastPush > 300000) { for (const c of COINS) save(st[c]); push('tracker ' + new Date().toISOString()); lastPush = Date.now(); }
