@@ -11,7 +11,7 @@ export function stats(all) { const o = { both: [0,0], split: [0,0], sn: [0,0] };
 const NY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: '2-digit', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 export function ticker(c, ws) { const q = {}; for (const x of NY.formatToParts(new Date(ws+W))) q[x.type] = x.value; return `KX${c}15M-${q.year}${q.month.toUpperCase()}${q.day}${q.hour}${q.minute}-${q.minute}`; }
 const blank = () => ({ v: 1, since: Date.now(), px: null, seen: 0, low: 0, last: 0, scalp: { bal: START, w: 0, l: 0, st: 0, open: null, log: [] }, hold: { bal: START, w: 0, l: 0, st: 0, open: null, log: [] } });
-async function market(t) { const c = new AbortController(), k = setTimeout(() => c.abort(), 6000); try { const r = await fetch(`${HOST}/trade-api/v2/markets/${t}`, { signal: c.signal, headers: { 'User-Agent': 'sniper-tracker' } }); if (!r.ok) throw new Error(String(r.status)); return (await r.json()).market; } finally { clearTimeout(k); } }
+export async function market(t) { const c = new AbortController(), k = setTimeout(() => c.abort(), 6000); try { const r = await fetch(`${HOST}/trade-api/v2/markets/${t}`, { signal: c.signal, headers: { 'User-Agent': 'sniper-tracker' } }); if (!r.ok) throw new Error(String(r.status)); return (await r.json()).market; } finally { clearTimeout(k); } }
 const px = v => +v > 0 && +v < 1 ? +v : null;
 export const side = (m, d) => ({ ask: px(d > 0 ? m.yes_ask_dollars : m.no_ask_dollars), bid: px(d > 0 ? m.yes_bid_dollars : m.no_bid_dollars) });
 /* spend at most a quarter, fees included */
@@ -29,7 +29,7 @@ export async function practice(dir, ws, left, views, rounds) { if (busy) return 
       if (n === 'hold' || left < 1) continue; const q = sellAt(o.p), v = views.find(x => x.c === o.c); if (!q || !v || v.ch(o.d) >= SURE) continue; const m = await get(o.tk), b = m && side(m, o.d).bid;
       if (b && b >= q) { close(a, r2(Math.floor(o.n*b*100+1e-9)/100-up2(o.n*fee(b))), 'sold +20%'); ch = true; } }
     if (S.last === ws || left < 1.5 || S.scalp.open && S.hold.open) return ch;
-    const st = stats(rounds), all = []; for (const v of views) { const k = kind(v.e, v.n); if (!k) continue; const [w, n] = st[k], r = n ? w/n : 0; if (n < MINN || r < RULE) continue; const h = v.ch(v.n); if (h >= RULE) all.push({ c: v.c, d: v.n, kind: k, ch: Math.min(r, h) }); }
+    const st = stats(rounds), all = []; for (const v of views) { const k = kind(v.e, v.n); if (k !== 'both') continue; const [w, n] = st[k], r = n ? w/n : 0; if (n < MINN || r < RULE) continue; const h = v.ch(v.n); if (h >= RULE) all.push({ c: v.c, d: v.n, kind: k, ch: Math.min(r, h) }); }
     all.sort((x, y) => y.ch-x.ch); const p = all[0]; if (!p) return ch; if (S.seenT !== ws) { S.seenT = ws; S.seen++; ch = true; }
     const tk = ticker(p.c, ws), m = await get(tk), ask = m && side(m, p.d).ask; if (!ask) return ch;
     if (!worth(ask, p.ch)) { if (S.lowT !== ws) { S.lowT = ws; S.low++; ch = true; } return ch; }

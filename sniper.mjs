@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 import { meTick } from './me.mjs';
-import { practice } from './practice.mjs';
+import { practice, market, ticker } from './practice.mjs';
 
 const W = 900000, T0 = Date.now();
 const RUN_MS = (+process.env.RUN_MINUTES || 55) * 60000;
@@ -361,6 +361,10 @@ console.log(`Tracking ${COINS.join(' + ')} for ${RUN_MS/60000} min`);
 for (const c of COINS) { try { await study(st[c]); } catch (e) { console.log(c, 'study error:', e.message); } }
 for (const c of COINS) { try { await supStudy(st[c]); } catch (e) { console.log(c, 'super alert homework error:', e.message); } }
 let lastPush = 0, meAt = 0, meNew = false;
+/* Kalshi's own target (kt) for the live round and its official result (kr) for finished ones. Saved for the pages and to check our scoring; calls still use our own prices. */
+const kAt = {};
+async function kalshi(c) { const n = Date.now(); if (n < (kAt[c]||0)) return; const d = st[c].d, u = d.cur; if (u && u.win === Math.floor(n/W)*W && !u.kt && n-u.win > 3000) { kAt[c] = n+15000; const m = await market(ticker(c, u.win)), v = +m.floor_strike || +String(m.yes_sub_title||'').replace(/[^0-9.]/g, ''); if (v > 0) { u.kt = v; st[c].event = true; } return; }
+  const r = d.rounds.find(x => !x.kr && n-x.t > W+90000 && n-x.t < 8*W); if (!r) return; kAt[c] = n+20000; const m = await market(ticker(c, r.t)); if (m.result === 'yes' || m.result === 'no') { r.kr = m.result === 'yes' ? 1 : -1; r.kt = +m.floor_strike || 0; } }
 const meCalls = (c, t) => { const r = st[c] && st[c].d.rounds.find(x => x.t === t); return r && (r.e8 || r.ten || r.sn) ? [r.e8 || 0, r.ten || 0, r.sn || 0] : null; };
 while (Date.now()-T0 < RUN_MS) {
   const t = Date.now(); let ev = false;
@@ -368,6 +372,7 @@ while (Date.now()-T0 < RUN_MS) {
   try { const n = Date.now(), ws = Math.floor(n/W)*W, left = (ws+W-n)/60000, vs = [];
     for (const c of COINS) { const x = st[c], u = x.d.cur, l = x.ticks.at(-1); if (!u || u.win !== ws || !u.tgt || !l || n-l.t > 30000) continue; const a = C8.closed(C8.fill(x.full), x.ticks, n); if (a.length < 60) continue; const sg = C8.sig(a); vs.push({ c, e: u.e8 ? u.e8.dir : 0, n: u.snipe ? u.snipe.dir : 0, ch: d => Math.min(.99, Math.max(.01, supCheck(l.p, u.tgt, left, sg, d).ch)) }); }
     practice(DIR, ws, left, vs, COINS.flatMap(c => st[c].d.rounds)).then(x => { if (x) meNew = true; }, e => console.log('practice error:', e.message)); } catch (e) { console.log('practice error:', e.message); }
+  for (const c of COINS) kalshi(c).catch(() => {});
   if (Date.now()-meAt > 120000) { meAt = Date.now(); meTick(DIR, meCalls).then(x => { if (x) meNew = true; }, () => {}); }
   if (meNew) { ev = true; meNew = false; }
   if (ev || Date.now()-lastPush > 300000) { for (const c of COINS) save(st[c]); push('tracker ' + new Date().toISOString()); lastPush = Date.now(); }
