@@ -1188,16 +1188,20 @@ function tPlan(mx,ch,now,left,hold){const p=1/mx,q=tSell(p),max=1/(p+tFee(p))-1;
   if(q&&now>=q)return['g','TAKE THE 20%',`Sell if Kalshi shows ${x2d(1/q)} or lower. That locks about +20% after fees.`];
   if(ch<.5)return['d','LOSING NOW',`Down to about ${pct(ch)}. Decide if you want out before it drops more.`];
   return q?['','WAIT',`Sell at ${x2d(1/q)} (${Math.round(q*100)}¢) for +20% after fees. Set a limit sell there on Kalshi and it sells by itself. About ${pct(ch)} to win now.`]:['','HOLD',`A 20% scalp isn't possible from ${mx.toFixed(2)}x. The most it can make is +${Math.round(max*100)}%. About ${pct(ch)} to win now.`]}
-let tMode='scalp';try{tMode=localStorage.getItem('top-plan')==='hold'?'hold':'scalp'}catch(e){}
-const tSetMode=m=>{tMode=m;try{localStorage.setItem('top-plan',m)}catch(e){}if(tIn){tIn.plan=m;sPut('top-in',tIn)}topLoop()};
-let tIn=sGet('top-in',null),tKey='',tKp={},tKf=0;const tUrl=(c,ms)=>kalshiUrl(ms).replaceAll(cl_,c.toLowerCase());
+/* sample walk-through, only on a link ending in ?demo. Fake numbers, never saved, and the Kalshi button is off. */
+const DEMO=/[?&]demo\b/.test(location.search),TIK=DEMO?'top-in-demo':'top-in';let dT=Date.now(),dDone=false;
+const dNow=()=>{const s=(Date.now()-dT)/1000,b=tIn?Math.min(.94,.74+s*.01):.74;return{left:Math.max(1.6,(tIn?5:5.5)-s/60),h:tIn?.93:.94,yb:+b.toFixed(2),ya:tIn?+Math.min(.96,b+.02).toFixed(2):.75}};
+let tMode='scalp';if(!DEMO)try{tMode=localStorage.getItem('top-plan')==='hold'?'hold':'scalp'}catch(e){}
+const tSetMode=m=>{tMode=m;if(!DEMO)try{localStorage.setItem('top-plan',m)}catch(e){}if(tIn){tIn.plan=m;if(!DEMO)sPut(TIK,tIn)}topLoop()};
+let tIn=DEMO?null:sGet(TIK,null),tKey='',tKp={},tKf=0;const tUrl=(c,ms)=>kalshiUrl(ms).replaceAll(cl_,c.toLowerCase());
 /* Kalshi's own price for that round, if Kalshi lets a web page read it. If not, the card says to check it there. */
-async function tPrice(c,ws){const k=tKp[c];if(tKf>2||k&&(k.busy||Date.now()-k.at<4000))return;tKp[c]={...(k||{}),busy:1,at:Date.now()};try{const id=tUrl(c,ws+1).split('/').pop().toUpperCase(),r=await fetch(`https://external-api.kalshi.com/trade-api/v2/markets/${id}-${id.slice(-2)}`,{cache:'no-store'}),m=(await r.json()).market,f=v=>v>0&&v<1?+v:null;tKp[c]={at:Date.now(),t:Date.now(),ws,ya:f(m.yes_ask_dollars),yb:f(m.yes_bid_dollars),na:f(m.no_ask_dollars),nb:f(m.no_bid_dollars)};tKf=0}catch(e){tKf++;tKp[c]={at:Date.now()}}}
-const tBal=()=>myD&&myD.bal>=0?myD.bal:parseFloat($('tpQ').value)||0;
-function tShow(k,big,sub,right){$('tp').className='tp'+(k?' '+k:'');$('tpB').hidden=!big;setT('tpB',big||'');setT('tpS',sub);setT('tpR',right||' ')}
+async function tPrice(c,ws){if(DEMO)return;const k=tKp[c];if(tKf>2||k&&(k.busy||Date.now()-k.at<4000))return;tKp[c]={...(k||{}),busy:1,at:Date.now()};try{const id=tUrl(c,ws+1).split('/').pop().toUpperCase(),r=await fetch(`https://external-api.kalshi.com/trade-api/v2/markets/${id}-${id.slice(-2)}`,{cache:'no-store'}),m=(await r.json()).market,f=v=>v>0&&v<1?+v:null;tKp[c]={at:Date.now(),t:Date.now(),ws,ya:f(m.yes_ask_dollars),yb:f(m.yes_bid_dollars),na:f(m.no_ask_dollars),nb:f(m.no_bid_dollars)};tKf=0}catch(e){tKf++;tKp[c]={at:Date.now()}}}
+const tBal=()=>DEMO?20:myD&&myD.bal>=0?myD.bal:parseFloat($('tpQ').value)||0;
+function tShow(k,big,sub,right){$('tp').className='tp'+(k?' '+k:'');$('tpB').hidden=!big;setT('tpB',big||'');setT('tpS',sub);setT('tpR',(DEMO?'SAMPLE · ':'')+(right||' '))}
 function topLoop(){const md=tIn&&tIn.plan||tMode;$('tpS2').setAttribute('aria-pressed',md==='scalp');$('tpH2').setAttribute('aria-pressed',md==='hold');
-  const now=Date.now(),ws=Math.floor(now/W)*W,left=(ws+W-now)/60000,st=tStats([rounds,...sOth.map(c=>SX[c].rounds)].flat()),hid=(a,v)=>a.forEach(i=>{$(i).hidden=v}),kp=c=>{const k=tKp[c];return k&&k.t&&k.ws===ws&&now-k.t<15000?k:null};
-  const live=c=>{try{const v=sView(c,now,ws,left);return v?{...v,ch:d=>Math.min(.99,Math.max(.01,supCheck(v.S,v.T,left,v.sg,d).ch))}:null}catch(e){return null}};
+  const now=Date.now(),dm=DEMO?dNow():null,ws=DEMO?0:Math.floor(now/W)*W,left=dm?dm.left:(ws+W-now)/60000,st=tStats([rounds,...sOth.map(c=>SX[c].rounds)].flat()),hid=(a,v)=>a.forEach(i=>{$(i).hidden=v}),kp=c=>{if(dm)return dm;const k=tKp[c];return k&&k.t&&k.ws===ws&&now-k.t<15000?k:null};
+  if(DEMO&&dDone){tShow('','','That was the sample. Real picks show up here the same way.','');setH('tpS','That was the sample. Real picks look the same. <a href="'+location.pathname+'" style="color:#2ee6a6;font-weight:700">Go to the live board →</a>');hid(['tpG','tpF','tpA','tpW','tpP'],true);return}
+  const live=c=>{if(dm)return c==='ETH'?{calls:{e8:{dir:1},sn:{dir:1}},ch:d=>d>0?dm.h:1-dm.h}:null;try{const v=sView(c,now,ws,left);return v?{...v,ch:d=>Math.min(.99,Math.max(.01,supCheck(v.S,v.T,left,v.sg,d).ch))}:null}catch(e){return null}};
   if(tIn){const c=tIn.c,over=tIn.win!==ws,v=over?null:live(c),nm=`${c} ${tIn.dir>0?'Up':'Down'}`;hid(['tpF','tpW'],true);hid(['tpA'],false);$('tpI').textContent='Done';$('tpO').href=tUrl(c,now);$('tpO').hidden=over;
     if(!over&&!v){tShow('','WAIT',`${nm}: waiting for prices.`,mmss(left*60)+' left');hid(['tpG','tpP'],true);return}
     if(!over)tPrice(c,ws);const k=over?null:kp(c),bid=k?(tIn.dir>0?k.yb:k.nb):null,ch=over?0:v.ch(tIn.dir),[cl,b,s]=tPlan(tIn.mx,ch,bid??ch,over?0:left,md==='hold'),q=tSell(1/tIn.mx),key='in'+b;
@@ -1210,11 +1214,11 @@ function topLoop(){const md=tIn&&tIn.plan||tMode;$('tpS2').setAttribute('aria-pr
   if(!p){hid(['tpG','tpF','tpA','tpW','tpP'],true);tKey='';const o=off[0];tShow('','',!ready?'Loading prices for all four coins…':o?`${o.c} had ${o.d>0?'an Up':'a Down'} call, but it slipped to about ${pct(o.h)}. Skip it.`:left<1.5?'Too late this round. Next one starts in '+mmss(left*60)+'.':'Nothing fits your 80% rule right now. Watching all four coins.','80%+ only');return}
   tPrice(p.c,ws);const k=kp(p.c),ask=k?(p.d>0?k.ya:k.na):null,min=tBe(p.ch),bad=ask&&1/ask<min,key=ws+p.c+p.d,scal=ask?1/ask>=TPMIN:null;
   tShow(bad?'':p.d>0?'u':'d',bad?`SKIP ${p.c}`:`${p.d>0?'▲':'▼'} ${p.c} ${p.d>0?'UP':'DOWN'}`,bad?`The call is strong (${pct(p.r)}), but Kalshi pays too little for it.`:`${TKN[p.k]}: right ${pct(p.r)} (${p.a} of ${p.n}). About ${pct(p.h)} now. ${ask&&p.h-ask>.2?'⚠ Kalshi thinks this is much less likely, so check the target first. ':''}${md==='hold'?'Plan: hold to the end.':scal===false?'Too low to scalp 20%, so this one is hold to the end.':scal?'Plan: sell at +20%, or hold if it reaches '+pct(TPH)+'.':`Plan: sell at +20% if you get ${x2(TPMIN)} or better. Below that, 20% isn't possible, so it's a hold.`}`,mmss(left*60)+' left');
-  hid(['tpG','tpA','tpF','tpP'],false);hid(['tpW'],!!un);setT('tpM',bal>0?'$'+(Math.floor(bal*TPQ*100)/100).toFixed(2):'add balance');setT('tpX',x2(min)+'+');setT('tpK',ask?x2d(1/ask):'check');$('tpO').href=tUrl(p.c,now);$('tp').dataset.c=p.c;$('tp').dataset.d=p.d;
-  if(key!==tKey){tKey=key;$('tpD').value='';$('tpE').value='';if(!bad)beep(2)}}
-$('tpI').onclick=()=>{if(tIn){tIn=null;try{localStorage.removeItem('top-in')}catch(e){}tKey='';return topLoop()}
+  hid(['tpG','tpA','tpF','tpP'],false);hid(['tpW'],DEMO||!!un);setT('tpM',bal>0?'$'+(Math.floor(bal*TPQ*100)/100).toFixed(2):'add balance');setT('tpX',x2(min)+'+');setT('tpK',ask?x2d(1/ask):'check');$('tpO').href=tUrl(p.c,now);$('tp').dataset.c=p.c;$('tp').dataset.d=p.d;
+  if(key!==tKey){tKey=key;$('tpD').value='';$('tpE').value='';if(DEMO){$('tpD').value='5';$('tpE').value='1.33'}if(!bad)beep(2)}}
+$('tpI').onclick=()=>{dT=Date.now();if(tIn){if(DEMO)dDone=true;tIn=null;try{localStorage.removeItem(TIK)}catch(e){}tKey='';return topLoop()}
   const d=parseFloat($('tpD').value),m=parseFloat($('tpE').value),lim=Math.floor(tBal()*TPQ*100)/100;if(!(d>0)||!(m>1)){(d>0?$('tpE'):$('tpD')).focus();return}
-  if(lim>0&&d>lim+.001&&!confirm(`$${d.toFixed(2)} is over your quarter limit of $${lim.toFixed(2)}. Track it anyway?`))return;tIn={c:$('tp').dataset.c,dir:+$('tp').dataset.d,dol:d,mx:m,win:Math.floor(Date.now()/W)*W,plan:tMode};sPut('top-in',tIn);tKey='';topLoop()};
+  if(lim>0&&d>lim+.001&&!confirm(`$${d.toFixed(2)} is over your quarter limit of $${lim.toFixed(2)}. Track it anyway?`))return;tIn={c:$('tp').dataset.c,dir:+$('tp').dataset.d,dol:d,mx:m,win:DEMO?0:Math.floor(Date.now()/W)*W,plan:tMode};if(!DEMO)sPut(TIK,tIn);tKey='';topLoop()};
 try{$('tpQ').value=localStorage.getItem('top-bal')||''}catch(e){}$('tpQ').oninput=()=>{try{localStorage.setItem('top-bal',$('tpQ').value)}catch(e){}topLoop()};
 $('tpS2').onclick=()=>tSetMode('scalp');$('tpH2').onclick=()=>tSetMode('hold');
 setInterval(()=>{try{topLoop()}catch(e){console.error(e)}},1000);
@@ -1227,7 +1231,8 @@ async function prLoad(){let d=null;try{const r=await fetch(`https://raw.githubus
   setH('prB',`<div class="today" style="grid-template-columns:1fr 1fr">${box('scalp')}${box('hold')}</div>${log.length?`<div class="dayw"><table class="days"><thead><tr><th>Round</th><th>Bet</th><th>Plan</th><th>Result</th></tr></thead><tbody>${log.map(x=>`<tr><td>${x.c} ${hm(x.t)}</td><td>${x.d>0?'▲':'▼'} ${x.x.toFixed(2)}x</td><td>${x.k}</td><td class="${myc(x.pl)}">${usd2(x.pl)}</td></tr>`).join('')}</tbody></table></div>`:''}`)}
 prLoad();setInterval(prLoad,120000);
 /* Open Kalshi also copies the max bet, so it can be pasted there */
-$('tpO').addEventListener('click',()=>{const v=($('tpM').textContent||'').replace(/[^0-9.]/g,'');if(!tIn&&+v>0)try{navigator.clipboard.writeText(v).then(()=>{$('tpO').textContent='Copied $'+v+' ✓';setTimeout(()=>{$('tpO').textContent='Open Kalshi ↗'},4000)},()=>{})}catch(e){}});
+if(DEMO){$('tpO').textContent='Kalshi (off here)';$('tpO').style.opacity=.5}
+$('tpO').addEventListener('click',e=>{if(DEMO){e.preventDefault();return}const v=($('tpM').textContent||'').replace(/[^0-9.]/g,'');if(!tIn&&+v>0)try{navigator.clipboard.writeText(v).then(()=>{$('tpO').textContent='Copied $'+v+' ✓';setTimeout(()=>{$('tpO').textContent='Open Kalshi ↗'},4000)},()=>{})}catch(e){}});
 
 </script>
 </body></html>
