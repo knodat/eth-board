@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 import { meTick } from './me.mjs';
 import { practice, market, ticker } from './practice.mjs';
+import { picks } from './picks.mjs';
 
 const W = 900000, T0 = Date.now();
 const RUN_MS = (+process.env.RUN_MINUTES || 55) * 60000;
@@ -371,6 +372,7 @@ while (Date.now()-T0 < RUN_MS) {
   await Promise.all(COINS.map(async c => { try { await step(st[c]); } catch (e) { console.log(c, 'step error:', e.message); } if (st[c].event) { ev = true; st[c].event = false; } }));
   try { const n = Date.now(), ws = Math.floor(n/W)*W, left = (ws+W-n)/60000, vs = [];
     for (const c of COINS) { const x = st[c], u = x.d.cur, l = x.ticks.at(-1); if (!u || u.win !== ws || !u.tgt || !l || n-l.t > 30000) continue; const a = C8.closed(C8.fill(x.full), x.ticks, n); if (a.length < 60) continue; const sg = C8.sig(a); vs.push({ c, e: u.e8 ? u.e8.dir : 0, ep: u.e8 ? u.e8.p : 0, s: u.snipe ? u.snipe.dir : 0, t: u.ten ? u.ten.dir : 0, tp: u.ten ? u.ten.p : 0, ch: d => Math.min(.99, Math.max(.01, supCheck(l.p, u.tgt, left, sg, d).ch)) }); }
+    picks(DIR, ws, left, vs, COINS.flatMap(c => st[c].d.rounds), COINS.map(c => st[c].d.v8 && st[c].d.v8.cal), dkey, (c, t) => { const r = st[c] && st[c].d.rounds.find(x => x.t === t); return r ? r.up : null; }).then(x => { if (x) meNew = true; }, e => console.log('Top Pick record error:', e.message));
     practice(DIR, ws, left, vs, COINS.flatMap(c => st[c].d.rounds), COINS.map(c => st[c].d.v8 && st[c].d.v8.cal)).then(x => { if (x) meNew = true; }, e => console.log('practice error:', e.message)); } catch (e) { console.log('practice error:', e.message); }
   for (const c of COINS) kalshi(c).catch(() => {});
   if (Date.now()-meAt > 120000) { meAt = Date.now(); meTick(DIR, meCalls).then(x => { if (x) meNew = true; }, () => {}); }

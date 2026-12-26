@@ -89,6 +89,7 @@ input:focus,select:focus,button:focus-visible{outline-color:#5f7bf2}
 .top8 .bg{font-size:clamp(40px,12vw,64px)}.top8 #eB{font-size:clamp(32px,9vw,46px)}
 .top8 .fine{margin-top:8px;font-size:13px;line-height:1.45;color:#9fa4c4}
 .dayw{overflow-x:auto}
+#tpr .today b{font-size:clamp(15px,4.6vw,22px);white-space:nowrap;letter-spacing:-.02em}#tpr td.upc{color:#2ee6a6}#tpr td.dnc{color:#ff5c7a}
 .nts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,32px);margin-top:16px}@media(max-width:760px){.nts{grid-template-columns:minmax(0,1fr)}}
 .nts h3{margin:0 0 6px;font-size:18px;color:#869df5}.nts ul{margin:0;padding-left:18px}.nts li{margin:6px 0;color:#dde0f3}
 </style>
@@ -226,6 +227,7 @@ input:focus,select:focus,button:focus-visible{outline-color:#5f7bf2}
 <div class="np"><h3>🛡 SNIPER CHECKS</h3><p class="nsub">Every check has to pass before the Sniper fires. The odds bar moves on its own: a miss raises it, a winning streak lowers it.</p><ul class="chk" id="nChecks"><li><span>…</span><span>Loading</span><small></small></li></ul></div>
 <div class="np"><h3>🕯 CANDLE READ</h3><div id="nCandle" class="nsub">Loading candles…</div></div>
 <div class="np"><h3>🧠 WHAT IT'S LEARNED</h3><p class="nsub" id="nBrainS">Warming up…</p><div id="nW"></div><h4>Mistakes it learned from</h4><ul class="miss" id="nMiss"><li>No misses logged yet.</li></ul></div>
+<div class="np" id="tpr"><h3>⭐ TOP PICK RECORD</h3><p class="nsub" id="trS">Loading…</p><div id="trB"></div></div>
 <div class="np"><h3>📅 TODAY'S RECORD</h3><p class="nsub">Starts fresh at midnight. Past days stay listed below, and what it learned carries over to the next day. W or L with a number is the current streak, and it carries past midnight: 🔥 is 5+ wins in a row, 🥶 is 2+ losses in a row.</p><div class="today" id="nToday"></div><div class="dayw"><table class="days"><thead><tr><th>Day</th><th>8-min</th><th>10-min</th><th>Sniper</th><th>Early</th></tr></thead><tbody id="nDays"></tbody></table></div></div>
 <div class="log"><table><thead><tr><th>Minute</th><th>ETH</th><th>vs target</th><th>Fair Yes</th><th>Flip chance</th><th>Kalshi Yes</th><th>Signal</th></tr></thead><tbody id="logb"><tr><td colspan="7">Fills in once a minute for this round.</td></tr></tbody></table></div>
 <p class="note">Prices are the middle of Bitstamp, Coinbase and Kraken (three of the exchanges in the CF Benchmarks index Kalshi settles on), with Crypto.com as a backup. Kalshi settles on a CF Benchmarks average, which can differ by a dollar or two. The auto target is an estimate, so paste Kalshi's Target Price when you trade.</p>
@@ -1159,7 +1161,7 @@ const tBe=ch=>{let p=ch;for(let i=0;i<20;i++)p=ch-tFee(p);return 1/p},x2=v=>(Mat
 /* sample pick, only on a link ending in ?demo. Fake numbers, and the Kalshi button is off. */
 const DEMO=/[?&]demo\b/.test(location.search),dT=Date.now();
 const tUrl=(c,ms)=>kalshiUrl(ms).replaceAll(cl_,c.toLowerCase());
-let tSeen='',tOn=[];const tWas=k=>tSeen.split(',').includes(String(k));function tPop(on){const o=$('supO');if(o.hidden===!on)return;o.hidden=!on;document.documentElement.style.overflow=on?'hidden':'';if(on){o.scrollTop=0;$('supX').focus({preventScroll:true})}}
+let tRec='';let tSeen='',tOn=[];const tWas=k=>tSeen.split(',').includes(String(k));function tPop(on){const o=$('supO');if(o.hidden===!on)return;o.hidden=!on;document.documentElement.style.overflow=on?'hidden':'';if(on){o.scrollTop=0;$('supX').focus({preventScroll:true})}}
 try{tSeen=sessionStorage.getItem('top-seen')||''}catch(e){}
 function topLoop(){const now=Date.now(),ws=DEMO?0:Math.floor(now/W)*W,left=DEMO?Math.max(1.6,5.5-(now-dT)/60000):(ws+W-now)/60000,st=tStats([rounds,...sOth.map(c=>SX[c].rounds)].flat(),[V8,...sOth.map(c=>SX[c].v8)].map(v=>v&&v.cal));
   const good=[],rows=[];let ready=0;
@@ -1172,7 +1174,7 @@ function topLoop(){const now=Date.now(),ws=DEMO?0:Math.floor(now/W)*W,left=DEMO?
     rows.push([c,m||null,say])}
   good.sort((a,b)=>b.ch-a.ch);const p=good[0],nm=q=>`${q.d>0?'▲':'▼'} ${q.c} ${q.d>0?'UP':'DOWN'} ${pct(q.ch)}`;
   /* the panel */
-  $('suC').className='cc'+(p?p.d>0?' u':' d':'');setT('suN',left<1.5?`next round ${mmss(left*60)}`:'80%+ in your stats');setT('suB',p?(DEMO?'Sample ':'')+nm(p):'WATCHING');
+  $('suC').className='cc'+(p?p.d>0?' u':' d':'');setT('suN',left<1.5?`next round ${mmss(left*60)}`:tRec||'80%+ in your stats');setT('suB',p?(DEMO?'Sample ':'')+nm(p):'WATCHING');
   setT('suS',p?`Only take it if Kalshi pays ${x2(p.min)} or better.`:!ready?'Loading all four coins…':'Pops up when a call your stats back at 80%+ comes in.');
   setH('suG',rows.map(([c,m,s])=>`<div><b style="color:${SCL[c]}">${c}</b><span class="${m?m.dir>0?'upc':'dnc':''}">${m?(m.dir>0?'▲ UP ':'▼ DOWN ')+(m.p?pct(m.p):''):'—'}</span><small class="num">${s}</small></div>`).join(''));
   /* the pop-up: one pick gets the full view, two or more share it in small rows. Each pick shows until it's closed, once. */
@@ -1189,6 +1191,16 @@ function topLoop(){const now=Date.now(),ws=DEMO?0:Math.floor(now/W)*W,left=DEMO?
 const tMark=k=>{tSeen=[...tSeen.split(',').slice(-15),...k].join(',');try{if(!DEMO)sessionStorage.setItem('top-seen',tSeen)}catch(e){}topLoop()},tClose=()=>{if(tOn.length)tMark(tOn)};$('supX').onclick=tClose;$('supO').onclick=e=>{if(e.target===$('supO'))tClose();const a=e.target.closest('a');if(!a)return;if(DEMO)return e.preventDefault();const k=a.dataset.k;setTimeout(()=>tMark([k]),600)};
 if(DEMO)$('ppO').style.opacity=.55;
 setInterval(()=>{try{topLoop()}catch(e){console.error(e)}},1000);
+
+/* ---- Top Pick record: every pick from all four coins, kept by the cloud tracker and scored with Kalshi's result ---- */
+async function trLoad(){let d=null;try{const r=await fetch(`https://raw.githubusercontent.com/${CLOUD_REPO}/data/picks.json?t=${Math.floor(Date.now()/60000)}`,{cache:'no-store'});if(r.status===404)return setT('trS','Starts with the next tracker run, within the hour.');if(!r.ok)return;d=await r.json()}catch(e){return}
+  const Z={w:0,l:0,pw:0,pl:0},k=dkey(Date.now()),wk=dkey(Date.now()-6*864e5),T=d.days[k]||Z,sum=a=>a.reduce((s,x)=>({w:s.w+x.w,l:s.l+x.l,pw:s.pw+x.pw,pl:s.pl+x.pl}),Z),W7=sum(Object.keys(d.days).filter(x=>x>=wk).map(x=>d.days[x])),ac=(w,l)=>w+l?pct(w/(w+l)):'—',wl=(w,l)=>w+l?`${w}-${l} (${ac(w,l)})`:'—';
+  const tk=stkT(d.st);tRec=`Today ${T.w}W ${T.l}L${tk?' · '+tk:''}`;
+  const box=(n,q,x)=>`<div><span>${n}</span><b>${q.w}W ${q.l}L</b>${x||''}<small>${ac(q.w,q.l)}</small></div>`,row=(n,q)=>`<tr><td>${n}</td><td>${wl(q.w,q.l)}</td><td>${wl(q.pw,q.pl)}</td></tr>`,tb=(h,b)=>`<div class="dayw"><table class="days"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${b}</tbody></table></div>`;
+  const L=[...d.open.map(x=>({...x,o:1})),...d.log].sort((a,b)=>b.t-a.t).slice(0,10);
+  setT('trS',`Every Top Pick on all four coins since ${new Date(d.since).toLocaleDateString([],{month:'short',day:'numeric'})}, saved when it shows up and scored with Kalshi's result. “Paid enough” counts only picks where Kalshi paid 1.25x or better and enough for the odds. At 1.25x you need about 81% right just to break even after fees.`);
+  setH('trB',`<div class="today">${box('Today',T,tk?`<em class="stk ${d.st>0?'w':'l'}">${tk}</em>`:'')}${box('Last 7 days',W7)}${box('All time',d.all)}</div>${tb(['','All picks','Paid enough'],row('All coins',d.all)+SCO.map(c=>row(c,d.coins[c]||Z)).join(''))}${L.length?'<h4>Latest picks</h4>'+tb(['Round','Pick','Paid','Result'],L.map(x=>`<tr><td>${x.c} ${hm(x.t)}</td><td class="${x.d>0?'upc':'dnc'}">${x.d>0?'▲ UP':'▼ DOWN'} ${pct(x.p)}</td><td>${x.x?x.x.toFixed(2)+'x':x.o&&x.t+W>Date.now()?'…':x.s?'too low':'—'}</td><td class="${x.o?'':x.ok?'upc':'dnc'}">${x.o?(x.t+W>Date.now()?'live':'waiting'):x.ok?'✓ W':'✗ L'}</td></tr>`).join('')):'<p class="nsub">No Top Picks yet. The first one will show up here.</p>'}`)}
+trLoad();setInterval(trLoad,60000);
 
 /* ---- practice mode: pretend money, run by the cloud tracker ---- */
 async function prLoad(){let d=null;try{const r=await fetch(`https://raw.githubusercontent.com/${CLOUD_REPO}/data/practice.json?t=${Math.floor(Date.now()/60000)}`,{cache:'no-store'});if(r.status===404)return setT('prS','Starts with the next tracker run, within the hour.');d=await r.json()}catch(e){return}
