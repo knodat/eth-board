@@ -2,10 +2,10 @@
 // It only reads Kalshi's public prices. It has no key and cannot place an order.
 import fs from 'node:fs';
 const HOST = process.env.KALSHI_HOST || 'https://external-api.kalshi.com', W = 900000;
-export const START = 20, RULE = .80, MINN = 30, QUARTER = .25, GAIN = .20, SURE = .95;
+export const START = 20, RULE = .80, MINN = 30, QUARTER = .25, PAYS = 1.20, GAIN = .20, SURE = .95;
 export const fee = p => .07*p*(1-p), up2 = v => Math.ceil(v*100-1e-9)/100, r2 = v => Math.round(v*100)/100;
 export function sellAt(p) { const need = (1+GAIN)*(p+fee(p)); for (let q = Math.ceil(p*100); q <= 99; q++) if (q/100-fee(q/100) >= need) return q/100; return null; }
-export const worth = (ask, ch) => ask + fee(ask) <= ch;
+export const worth = (ask, ch) => ask + fee(ask) <= ch && 1/ask >= PAYS-1e-9;
 /* Every call that has PROVEN itself counts: its own record must be 80%+ over 30 or more rounds, on all four coins together.
    If two proven calls point opposite ways, the coin is skipped. */
 export const tBk=p=>p>=.9?'90':p>=.8?'80':p>=.7?'70':p>=.6?'60':'50',tBn=b=>b==='90'?'90%+':b+'–'+(+b+9)+'%';
@@ -39,9 +39,9 @@ export async function practice(dir, ws, left, views, rounds, cals = []) { if (bu
       if (b && b >= q) { close(a, r2(Math.floor(o.n*b*100+1e-9)/100-up2(o.n*fee(b))), 'sold +20%'); ch = true; } }
     if (S.last === ws || left < 1.5 || S.scalp.open && S.hold.open) return ch;
     const st = tStats(rounds, cals), all = []; for (const v of views) { const t = tCands(v, st); if (!t) continue; const h = v.ch(t.d); if (h >= RULE) all.push({ c: v.c, d: t.d, kind: t.l, ch: Math.min(t.r, h) }); }
-    all.sort((x, y) => y.ch-x.ch); const p = all[0]; if (!p) return ch; if (S.seenT !== ws) { S.seenT = ws; S.seen++; ch = true; }
-    const tk = ticker(p.c, ws), m = await get(tk), ask = m && side(m, p.d).ask; if (!ask) return ch;
-    if (!worth(ask, p.ch)) { if (S.lowT !== ws) { S.lowT = ws; S.low++; ch = true; } return ch; }
+    all.sort((x, y) => y.ch-x.ch); if (!all.length) return ch; if (S.seenT !== ws) { S.seenT = ws; S.seen++; ch = true; }
+    let p = null, tk, ask, read = false; for (const q of all) { const t = ticker(q.c, ws), m = await get(t), a = m && side(m, q.d).ask; if (!a) continue; read = true; if (worth(a, q.ch)) { p = q; tk = t; ask = a; break; } }
+    if (!p) { if (read && S.lowT !== ws) { S.lowT = ws; S.low++; ch = true; } return ch; }
     if (S.lowT === ws) { S.lowT = 0; S.low--; } S.last = ws; for (const n of ['scalp', 'hold']) if (!S[n].open) buy(S[n], { c: p.c, d: p.d, kind: p.kind, tk, ask, ws, now }); console.log(`Practice: ${p.c} ${p.d > 0 ? 'UP' : 'DOWN'} at ${(1/ask).toFixed(2)}x`); return true;
   } finally { if (ch || S && S.last === ws) try { fs.writeFileSync(f, JSON.stringify(S)); } catch (e) {} busy = false; } }
 export const _reset = () => { S = null; miss = 0; wait = 0; };
