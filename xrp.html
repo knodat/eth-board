@@ -1165,20 +1165,22 @@ async function tPrice(c,ws){if(DEMO)return;const k=tKp[c];if(tKf>5&&Date.now()<t
 let tSeen='',tOn=[];const tWas=k=>tSeen.split(',').includes(String(k));function tPop(on){const o=$('supO');if(o.hidden===!on)return;o.hidden=!on;document.documentElement.style.overflow=on?'hidden':'';if(on){o.scrollTop=0;$('supX').focus({preventScroll:true})}}
 try{tSeen=sessionStorage.getItem('top-seen')||''}catch(e){}
 function topLoop(){const now=Date.now(),ws=DEMO?0:Math.floor(now/W)*W,left=DEMO?Math.max(1.6,5.5-(now-dT)/60000):(ws+W-now)/60000,st=tStats([rounds,...sOth.map(c=>SX[c].rounds)].flat(),[V8,...sOth.map(c=>SX[c].v8)].map(v=>v&&v.cal));
-  const good=[],unk=[],rows=[];let ready=0;const pay=c=>{const k=DEMO?{ya:.75,na:.27,t:now,ws}:tKp[c];return k&&k.t&&k.ws===ws&&now-k.t<15000?k:null};
+  const good=[],unk=[],low=[],rows=[];let ready=0;const pay=c=>{const k=DEMO?{ya:.75,na:.27,t:now,ws}:tKp[c];return k&&k.t&&k.ws===ws&&now-k.t<15000?k:null};
   for(const c of SCO){let v=null;try{v=DEMO?(c==='ETH'?{calls:{e8:{dir:1,p:.92},sn:{dir:1}}}:null):sView(c,now,ws,left)}catch(e){}if(!v){rows.push([c,null,DEMO?'—':'loading']);continue}ready++;
     const g=k=>v.calls[k]||{},e8=v.calls.e8,t=tCands({e:g('e8').dir,ep:g('e8').p,s:g('sn').dir,t:g('ten').dir,tp:g('ten').p},st),m=t?{dir:t.d,p:t.r}:e8;let say=t?'':e8?'under 80%':left>8?'call in '+mmss((left-8)*60):'no call';
     if(t){const h=DEMO?.94:Math.min(.99,Math.max(.01,supCheck(v.S,v.T,left,v.sg,t.d).ch)),q={c,d:t.d,r:t.r,w:t.w,n:t.n,l:t.l,h,ch:Math.min(t.r,h),k:ws+c+t.d};m.p=q.ch;
       if(left<1.5)say='too late';else if(h<TPR)say='slipped to '+pct(h);
       /* it has to pay: 1.25x or more, and more than break-even for that call. A pick already popped gets 0.02x of slack so it doesn't flicker. */
-      else{q.min=Math.max(TPX,tBe(q.ch));tPrice(c,ws);const z=pay(c);q.ask=z?(t.d>0?z.ya:z.na):null;if(!q.ask){unk.push(q);say='price ?'}else if(1/q.ask<(tWas(q.k)||tOn.includes(q.k)?q.min-.02:q.min)-1e-9)say=`pays ${x2d(1/q.ask)}`;else{good.push(q);say=`pays ${x2d(1/q.ask)} ✓`}}}
+      else{q.min=Math.max(TPX,tBe(q.ch));tPrice(c,ws);const z=pay(c);q.ask=z?(t.d>0?z.ya:z.na):null;if(!q.ask){unk.push(q);say='price ?'}else if(1/q.ask<(tWas(q.k)||tOn.includes(q.k)?q.min-.02:q.min)-1e-9){low.push(q);say=`pays ${x2d(1/q.ask)}`}else{good.push(q);q.full=1/q.ask>=q.min-1e-9;if(!q.full)low.push(q);say=`pays ${x2d(1/q.ask)}${q.full?' ✓':''}`}}}
     rows.push([c,m||null,say])}
-  good.sort((a,b)=>b.ch-a.ch);unk.sort((a,b)=>b.ch-a.ch);const p=good[0],u=p||unk[0],nm=q=>`${q.d>0?'▲':'▼'} ${q.c} ${q.d>0?'UP':'DOWN'} ${pct(q.ch)}`;
+  good.sort((a,b)=>b.ch-a.ch);unk.sort((a,b)=>b.ch-a.ch);low.sort((a,b)=>b.ch-a.ch);
+  /* the panel's Kalshi link is only there when a pick really pays enough. Otherwise it is just the price. */
+  const p=good.find(q=>q.full),lo=p?null:low[0],u=p||lo||unk[0],nm=q=>`${q.d>0?'▲':'▼'} ${q.c} ${q.d>0?'UP':'DOWN'} ${pct(q.ch)}`;
   const num=q=>{const s=tSell(q.ask);return{pays:x2d(1/q.ask),sell:s?x2d(1/s):null}};
   /* the panel */
   $('suC').className='cc'+(p?p.d>0?' u':' d':'');setT('suN',left<1.5?`next round ${mmss(left*60)}`:'80%+ calls paying 1.25x+');setT('suB',u?(DEMO?'Sample ':'')+nm(u):'WATCHING');
-  setT('suS',p?[`Pays ${num(p).pays}`,num(p).sell?`sell at ${num(p).sell} for +20%`:"pays too little for a 20% scalp"].join(' · '):u?`Can't read Kalshi's price here. Only worth it at ${x2(u.min)} or better.`:!ready?'Loading all four coins…':'Pops up when a call your stats back at 80%+ pays 1.25x or better.');
-  $('tpO').hidden=!u;if(u){$('tpO').href=tUrl(u.c,now);const lb=DEMO?'Kalshi (off in the sample)':`Open ${u.c} on Kalshi ↗`;if($('tpO').textContent!==lb)$('tpO').textContent=lb}
+  setT('suS',p?[`Pays ${num(p).pays}`,num(p).sell?`sell at ${num(p).sell} for +20%`:"pays too little for a 20% scalp"].join(' · '):lo?`Pays ${x2d(1/lo.ask)}. Needs ${x2(lo.min)} or better.`:u?`Can't read Kalshi's price here. Needs ${x2(u.min)} or better.`:!ready?'Loading all four coins…':'Pops up when a call your stats back at 80%+ pays 1.25x or better.');
+  $('tpO').hidden=!p;if(p){$('tpO').href=tUrl(p.c,now);const lb=DEMO?'Kalshi (off in the sample)':`Open ${p.c} on Kalshi ↗`;if($('tpO').textContent!==lb)$('tpO').textContent=lb}
   setH('suG',rows.map(([c,m,s])=>`<div><b style="color:${SCL[c]}">${c}</b><span class="${m?m.dir>0?'upc':'dnc':''}">${m?(m.dir>0?'▲ UP ':'▼ DOWN ')+(m.p?pct(m.p):''):'—'}</span><small class="num">${s}</small></div>`).join(''));
   /* the pop-up: one pick gets the full view, two or more share it in small rows. Each pick shows until it's closed, once. */
   const L=good.filter(q=>!tWas(q.k)); /* good is already best first. Small wiggles don't reorder the rows, so they don't swap under a finger: only a new pick or a 5-point change does */
