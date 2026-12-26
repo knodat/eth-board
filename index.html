@@ -926,7 +926,7 @@ function nSettle(o){if(!o.tgt)return;const lt=ticks.filter(x=>x.t>=o.win+W-60000
   if(posn&&posn.win===o.win){const ok=(posn.side==='yes')===up,md=mineDays[dkey(o.win)]||(mineDays[dkey(o.win)]={w:0,l:0,pl:0});ok?md.w++:md.l++;if(posn.dol&&posn.mx)md.pl+=ok?posn.dol*(posn.mx-1):-posn.dol;NS.set('mine',mineDays)}
   if(!v8Cloud&&o.e8){add8(dkey(o.win),'e8',(o.e8.dir>0)===up);r8[o.win]=o.e8.dir;pend8[o.win]=o.e8;for(const m of[r8,pend8])for(const k of Object.keys(m).sort().slice(0,-200))delete m[k];NS.set('r8',r8);NS.set('pend8',pend8)}
   if(cloudOn)return;
-  rounds=rounds.filter(x=>x.t!==o.win);rounds.push({t:o.win,tgt:o.tgt,close,up,ten:o.ten?o.ten.dir:0,sn:o.snipe?o.snipe.dir:0});rounds=rounds.slice(-300);
+  rounds=rounds.filter(x=>x.t!==o.win);rounds.push({t:o.win,tgt:o.tgt,close,up,ten:o.ten?o.ten.dir:0,tp:o.ten?+(o.ten.p||0).toFixed(2):0,sn:o.snipe?o.snipe.dir:0});rounds=rounds.slice(-300);
   for(const[lab,c,rc]of[['10-min call',o.ten,dr.ten],['Sniper',o.snipe,dr.snipe]])if(c){const ok=(c.dir>0)===up;ok?rc.w++:rc.l++;if(!ok)noteMiss(lab,c,o,close,up)}
   if(o.snipe){if((o.snipe.dir>0)===up){brain.streak=(brain.streak||0)+1;if(brain.streak>=5){brain.snipeT=Math.max(SN_MIN,brain.snipeT-.01);brain.streak=0}}else{brain.streak=0;brain.snipeT=Math.min(SN_MAX,brain.snipeT+.02)}}
   if(!trained.includes(o.win)){train(o.snaps,up);for(const k of new Set((o.snaps||[]).map(s=>s.key)))mem(k,up);trained.push(o.win);trained=trained.slice(-800)}
@@ -1087,7 +1087,7 @@ sock('wss://ws.kraken.com/v2',[{method:'subscribe',params:{channel:'trade',symbo
 async function sCloud(c,api){const x=SX[c],l=c.toLowerCase();let d=null;
   for(const[u,o]of[api&&[`https://api.github.com/repos/${CLOUD_REPO}/contents/${l}.json?ref=data`,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'}],[`https://raw.githubusercontent.com/${CLOUD_REPO}/data/${l}.json`,{cache:'no-store'}]].filter(Boolean))try{const r=await fetch(u,o);if(r.ok){d=await r.json();break}}catch(e){}
   if(!d)return;if(d.cur)ktSet(c,d.cur.win,d.cur.kt);if(C8.good(d.v8))x.v8=d.v8;x.rounds=d.rounds||x.rounds;x.days=d.days||x.days;x.sup=d.sup||x.sup;
-  const k=SA&&d.cur&&d.cur.win===SA.win?SA.calls[c]||(SA.calls[c]={}):null;if(k){if(d.cur.e8&&!k.e8)k.e8=sTrim(d.cur.e8);if(d.cur.snipe&&!k.sn)k.sn=sTrim(d.cur.snipe);sPut('sup-state',SA)}}
+  const k=SA&&d.cur&&d.cur.win===SA.win?SA.calls[c]||(SA.calls[c]={}):null;if(k){if(d.cur.e8&&!k.e8)k.e8=sTrim(d.cur.e8);if(d.cur.snipe&&!k.sn)k.sn=sTrim(d.cur.snipe);if(d.cur.ten&&!k.ten)k.ten=sTrim(d.cur.ten);sPut('sup-state',SA)}}
 const sTrim=r=>({dir:r.dir,p:r.p,at:r.at,px:r.px});
 async function sFeed(c,now,left){const x=SX[c];if(x.busy)return;x.busy=true;try{
   if(now-x.at1>40000){x.at1=now;const a=await getC(60,300,c);if(a){x.full=toC({data:a});const l=x.full[x.full.length-1];if(!sPx(c)&&l&&Date.now()-l.t<75000)x.px.Candles={p:l.c,t:Date.now()}}}
@@ -1099,7 +1099,7 @@ async function sFeed(c,now,left){const x=SX[c];if(x.busy)return;x.busy=true;try{
 /* everything the alert needs to know about one coin right now */
 function sView(c,now,ws,left){
   if(c===COIN){const S=price(),T=target();if(!S||!T||candles.length<25||(now-lastAt>15000&&!$('man').value))return null;const buy=/^BUY (YES|NO)/.exec(cur.call),mk=parseFloat($('mkt').value),fresh=mk>0&&mkAt&&now-mkAt<45000;
-    const own=N.win===ws?{e8:N.e8||N.c8,sn:N.snipe}:{};if(buy&&fresh)own.buy={dir:buy[1]==='YES'?1:-1,at:now,px:S};return{S,T:T.v,sg:C8.sig(C8.closed(C8.fill(fullC.length>candles.length?fullC:candles),ticks,now)),calls:own}}
+    const own=N.win===ws?{e8:N.e8||N.c8,sn:N.snipe,ten:N.ten}:{};if(buy&&fresh)own.buy={dir:buy[1]==='YES'?1:-1,at:now,px:S};return{S,T:T.v,sg:C8.sig(C8.closed(C8.fill(fullC.length>candles.length?fullC:candles),ticks,now)),calls:own}}
   const x=SX[c],q=sPx(c);if(!q||x.full.length<60)return null;const pre=x.full.find(k=>k.t===ws-60000);if(!pre)return null;const E0=C8.tp(pre),k0=KTG[c],T=k0&&k0.ws===ws&&Math.abs(k0.v/E0-1)<.006?k0.v:E0,a=C8.closed(C8.fill(x.full),x.ticks,now),k=SA.calls[c]||(SA.calls[c]={});
   if(!k.e8||!k.sn){const o=sGet(c.toLowerCase()+'15n-cur',null);if(o&&o.win===ws){if(o.e8&&!k.e8)k.e8=sTrim(o.e8);if(o.snipe&&!k.sn)k.sn=sTrim(o.snipe)}}
   /* nobody has that board open: make its 8-min decision here with the same brain, and hand it to that board */
@@ -1160,11 +1160,20 @@ $('myF').onsubmit=async e=>{e.preventDefault();const p=$('myP').value.trim();if(
   if(d.status!=='on')return setT('myS',MYT[d.status]||'Not ready yet.');try{const raw=await myKey(p,d),k=await myImp(raw);myD=await myOpen(d,k);myK=k;$('myP').value='';try{localStorage.setItem(MYS,btoa(String.fromCharCode(...raw)))}catch(x){}myShow()}catch(x){setT('myS','Wrong passcode.')}};
 (async()=>{let s=null;try{s=localStorage.getItem(MYS)}catch(e){}if(s)try{myK=await myImp(b64(s));myLoad()}catch(e){}})();setInterval(myLoad,120000);
 
-/* ---- TOP PICK: Sniper + 8-min agree and that record is 80%+ (never Kalshi's odds), a quarter of the balance at most, +20% sell price worked out with fees.
+/* ---- TOP PICK: any call whose own record is 80%+ (never Kalshi's odds), a quarter of the balance at most, +20% sell price worked out with fees.
    It never places a bet. The owner taps through to Kalshi and does that. ---- */
 const TPR=.80,TPN=30,TPQ=.25,TPG=.20,tFee=p=>.07*p*(1-p);
-function tKind(e,n){return n?(e?(e===n?['both',n]:['split',n]):['sn',n]):null}
-function tStats(all){const o={both:[0,0],split:[0,0],sn:[0,0]};for(const r of all){if(!r.sn)continue;const e=r.e8||0,ok=(r.sn>0)===r.up?1:0;o.sn[0]+=ok;o.sn[1]++;if(e){const k=e===r.sn?'both':'split';o[k][0]+=ok;o[k][1]++}}return o}
+/* Every call that has PROVEN itself counts: its own record must be 80%+ over 30 or more rounds, on all four coins together.
+   If two proven calls point opposite ways, the coin is skipped. */
+const tBk=p=>p>=.9?'90':p>=.8?'80':p>=.7?'70':p>=.6?'60':'50',tBn=b=>b==='90'?'90%+':b+'–'+(+b+9)+'%';
+function tCands(c,S){const o=[],add=(d,z,l)=>{if(z&&z[1]>=TPN&&z[0]/z[1]>=TPR)o.push({d,r:z[0]/z[1],w:z[0],n:z[1],l})};
+  if(c.e&&c.ep)add(c.e,S.cal[tBk(c.ep)],`8-min call at ${tBn(tBk(c.ep))}`);
+  if(c.s)add(c.s,!c.e?S.sn:c.e===c.s?S.both:S.split,!c.e?'Sniper call':c.e===c.s?'Sniper and 8-min agree':'Sniper call');
+  if(c.t&&c.tp)add(c.t,S.ten[tBk(c.tp)],`10-min call at ${tBn(tBk(c.tp))}`);
+  if(!o.length||o.some(x=>x.d!==o[0].d))return null;return o.sort((a,b)=>b.r-a.r)[0]}
+function tStats(all,cals){const o={both:[0,0],split:[0,0],sn:[0,0],ten:{},cal:{}};
+  for(const r of all){if(r.ten&&r.tp){const z=o.ten[tBk(r.tp)]||(o.ten[tBk(r.tp)]=[0,0]);z[0]+=(r.ten>0)===r.up?1:0;z[1]++}if(!r.sn)continue;const e=r.e8||0,ok=(r.sn>0)===r.up?1:0;o.sn[0]+=ok;o.sn[1]++;if(e){const k=e===r.sn?'both':'split';o[k][0]+=ok;o[k][1]++}}
+  for(const c of cals)for(const b in c||{}){const z=o.cal[b]||(o.cal[b]=[0,0]);z[0]+=c[b].w;z[1]+=c[b].n}return o}
 /* sell price that nets +20% after both fees, or null when the most it can pay is less than that */
 function tSell(p){const need=(1+TPG)*(p+tFee(p));for(let q=Math.ceil(p*100);q<=99;q++)if(q/100-tFee(q/100)>=need)return q/100;return null}
 const TPMIN=(()=>{for(let c=99;c>1;c--)if(tSell(c/100))return 100/c;return 2})();
@@ -1174,12 +1183,13 @@ const DEMO=/[?&]demo\b/.test(location.search),dT=Date.now();
 let tKey='',tKp={},tKf=0;const tUrl=(c,ms)=>kalshiUrl(ms).replaceAll(cl_,c.toLowerCase());
 /* Kalshi's own price for that round, if Kalshi lets a web page read it */
 async function tPrice(c,ws){if(DEMO)return;const k=tKp[c];if(tKf>2||k&&(k.busy||Date.now()-k.at<4000))return;tKp[c]={...(k||{}),busy:1,at:Date.now()};try{const id=tUrl(c,ws+1).split('/').pop().toUpperCase(),r=await fetch(`https://external-api.kalshi.com/trade-api/v2/markets/${id}-${id.slice(-2)}`,{cache:'no-store'}),m=(await r.json()).market,f=v=>v>0&&v<1?+v:null;tKp[c]={at:Date.now(),t:Date.now(),ws,ya:f(m.yes_ask_dollars),na:f(m.no_ask_dollars)};tKf=0}catch(e){tKf++;tKp[c]={at:Date.now()}}}
-let tMax=0,tSeen='',tPk='';function tPop(on){const o=$('supO');if(o.hidden===!on)return;o.hidden=!on;document.documentElement.style.overflow=on?'hidden':'';if(on){o.scrollTop=0;$('supX').focus({preventScroll:true})}}
+let tMax=0,tSeen='',tPk='',tCur='';const tWas=k=>tSeen.split(',').includes(String(k));function tPop(on){const o=$('supO');if(o.hidden===!on)return;o.hidden=!on;document.documentElement.style.overflow=on?'hidden':'';if(on){o.scrollTop=0;$('supX').focus({preventScroll:true})}}
 try{tSeen=sessionStorage.getItem('top-seen')||''}catch(e){}
 function tShow(p,big,sub){if(!p)tPop(false);$('tp').className='tp'+(p?' on '+(p.d>0?'u':'d'):'');setT('tpB',big);setT('tpS',sub);$('tpS').hidden=!sub;$('tpO').hidden=!p}
-function topLoop(){const now=Date.now(),ws=DEMO?0:Math.floor(now/W)*W,left=DEMO?Math.max(1.6,5.5-(now-dT)/60000):(ws+W-now)/60000,st=tStats([rounds,...sOth.map(c=>SX[c].rounds)].flat());let p=null,slip=null,ready=0;
-  for(const c of SCO){let v=null;try{v=DEMO?(c==='ETH'?{calls:{e8:{dir:1},sn:{dir:1}}}:null):sView(c,now,ws,left)}catch(e){}if(!v)continue;ready++;const t=tKind(v.calls.e8?v.calls.e8.dir:0,v.calls.sn?v.calls.sn.dir:0);if(!t||t[0]!=='both'||left<1.5)continue; /* Sniper and 8-min on the same side, nothing else */const[a,n]=st[t[0]],r=n?a/n:0;if(n<TPN||r<TPR)continue;
-    const h=DEMO?.94:Math.min(.99,Math.max(.01,supCheck(v.S,v.T,left,v.sg,t[1]).ch)),q={c,d:t[1],r,h,ch:Math.min(r,h)};if(h<TPR)slip=q;else if(!p||q.ch>p.ch)p=q}
+function topLoop(){const now=Date.now(),ws=DEMO?0:Math.floor(now/W)*W,left=DEMO?Math.max(1.6,5.5-(now-dT)/60000):(ws+W-now)/60000,st=tStats([rounds,...sOth.map(c=>SX[c].rounds)].flat(),[V8,...sOth.map(c=>SX[c].v8)].map(v=>v&&v.cal));let p=null,slip=null,ready=0;
+  for(const c of SCO){let v=null;try{v=DEMO?(c==='ETH'?{calls:{e8:{dir:1,p:.92},sn:{dir:1}}}:null):sView(c,now,ws,left)}catch(e){}if(!v)continue;ready++;if(left<1.5)continue;const g=k=>v.calls[k]||{},t=tCands({e:g('e8').dir,ep:g('e8').p,s:g('sn').dir,t:g('ten').dir,tp:g('ten').p},st);if(!t)continue;const r=t.r;
+    const h=DEMO?.94:Math.min(.99,Math.max(.01,supCheck(v.S,v.T,left,v.sg,t.d).ch)),q={c,d:t.d,r,w:t.w,n:t.n,l:t.l,h,ch:Math.min(r,h)};if(h<TPR)slip=q;else if(!p||p.k!==tCur&&(ws+c+t.d===tCur||q.ch>p.ch))p={...q,k:ws+c+t.d}} /* stays with the pick already showing while it still holds */
+  tCur=p?p.k:'';
   const nm=q=>`${q.c} ${q.d>0?'Up':'Down'}`;
   if(!p){tKey='';return tShow(null,!ready?'⭐ Top pick: loading…':slip?`⭐ ${nm(slip)} slipped to ${pct(slip.h)}, skip it`:left<1.5?`⭐ Next round in ${mmss(left*60)}`:'⭐ No top pick right now','')}
   tPrice(p.c,ws);const k=DEMO?{ya:.75,t:now,ws}:tKp[p.c],ask=k&&k.t&&k.ws===ws&&now-k.t<15000?(p.d>0?k.ya:k.na):null,min=tBe(p.ch),bal=myD&&myD.bal>=0?myD.bal:DEMO?20:0;
@@ -1188,12 +1198,12 @@ function topLoop(){const now=Date.now(),ws=DEMO?0:Math.floor(now/W)*W,left=DEMO?
   tShow(p,`${DEMO?'Sample ':''}${p.d>0?'▲':'▼'} ${p.c} ${p.d>0?'UP':'DOWN'} ${pct(p.ch)} · ${mmss(left*60)}`,['',tMax>0?`Max $${tMax.toFixed(2)}`:'Max ¼',ask?`pays ${x2d(1/ask)}`:`buy ${x2(min)}+`,ask?(q?`sell ${x2d(1/q)}`:'under 20%'):`20% needs ${x2(TPMIN)}+`,ask&&p.h-ask>.2?'⚠ check target':''].filter(Boolean).join(' · '));
   $('tpO').href=tUrl(p.c,now);$('tpO').setAttribute('aria-label',`Open ${p.c} on Kalshi`);if($('tpO').dataset.c!==p.c){$('tpO').dataset.c=p.c;$('tpO').textContent='Kalshi ↗'}
   /* the moment a pick hits, its Kalshi link pops up. Once per pick: closing it or tapping through leaves the small card. */
-  const key=ws+p.c+p.d;tPk=key;if(key!==tKey){tKey=key;if(tSeen!==key)siren()}
-  const on=tSeen!==key;if(on){$('ppK').style.setProperty('--k',SCL[p.c]);$('supO').firstElementChild.style.setProperty('--c',p.d>0?'#2ee6a6':'#ff5c7a');setT('supT',DEMO?'⭐ SAMPLE PICK':'⭐ TOP PICK');setH('ppV',sScope({c:p.c,left},pct(p.ch)));setT('ppC',p.c);setT('ppL',mmss(left*60)+' left');$('ppB').className='go '+(p.d>0?'u':'d');setT('ppB',p.d>0?'BUY UP':'BUY DOWN');setT('ppN',`${x2(min)} or better`);
+  const key=ws+p.c+p.d;tPk=key;if(key!==tKey){tKey=key;if(!tWas(key))siren()}
+  const on=!tWas(key);if(on){$('ppK').style.setProperty('--k',SCL[p.c]);$('supO').firstElementChild.style.setProperty('--c',p.d>0?'#2ee6a6':'#ff5c7a');setT('supT',DEMO?'⭐ SAMPLE PICK':'⭐ TOP PICK');setH('ppV',sScope({c:p.c,left},pct(p.ch)));setT('ppC',p.c);setT('ppL',mmss(left*60)+' left');$('ppB').className='go '+(p.d>0?'u':'d');setT('ppB',p.d>0?'BUY UP':'BUY DOWN');setT('ppN',`${x2(min)} or better`);
     setT('ppM',tMax>0?'$'+tMax.toFixed(2):'¼');setT('ppY',ask?x2d(1/ask):'check');setT('ppE',ask?(q?x2d(1/q):"can't"):x2(TPMIN)+'+ only');
-    setT('ppS',`Sniper and 8-min agree. Right ${pct(p.r)} of the time so far, not a sure thing.${ask&&p.h-ask>.2?' ⚠ Kalshi thinks this is much less likely, so check the target first.':''}`);$('ppO').href=$('tpO').href;const lb=DEMO?'Kalshi (off in the sample)':`Open ${p.c} on Kalshi ↗`;if($('ppO').textContent!==lb)$('ppO').textContent=lb}
+    setT('ppS',`${p.l}: right ${pct(p.r)} so far (${p.w.toLocaleString('en-US')} of ${p.n.toLocaleString('en-US')}). Not a sure thing.${ask&&p.h-ask>.2?' ⚠ Kalshi thinks this is much less likely, so check the target first.':''}`);$('ppO').href=$('tpO').href;const lb=DEMO?'Kalshi (off in the sample)':`Open ${p.c} on Kalshi ↗`;if($('ppO').textContent!==lb)$('ppO').textContent=lb}
   tPop(on)}
-const tClose=()=>{tSeen=tPk;tPop(false);try{if(!DEMO)sessionStorage.setItem('top-seen',tSeen)}catch(e){}};$('supX').onclick=tClose;$('supO').onclick=e=>{if(e.target===$('supO'))tClose()};
+const tClose=()=>{tSeen=[...tSeen.split(',').slice(-7),tPk].join(',');tPop(false);try{if(!DEMO)sessionStorage.setItem('top-seen',tSeen)}catch(e){}};$('supX').onclick=tClose;$('supO').onclick=e=>{if(e.target===$('supO'))tClose()};
 /* tapping through also copies the max bet, so it can be pasted there */
 for(const id of['tpO','ppO'])$(id).addEventListener('click',e=>{if(DEMO)return e.preventDefault();if(tMax>0)try{navigator.clipboard.writeText(tMax.toFixed(2)).catch(()=>{})}catch(x){}setTimeout(tClose,600)});
 if(DEMO)$('ppO').style.opacity=.55;if(DEMO)$('tpO').style.opacity=.55;

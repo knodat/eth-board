@@ -291,7 +291,7 @@ function settle(S, o) { const d = S.d; if (!o.tgt) return;
   if (o.e8) { const r = dr.e8 || (dr.e8 = { w: 0, l: 0 }), ok = (o.e8.dir > 0) === up; ok ? r.w++ : r.l++; d.pend[o.win] = o.e8; for (const k of Object.keys(d.pend).sort().slice(0,-40)) delete d.pend[k];
     if (!ok) { const w = (o.e8.why||[]).find(q => q[1]*o.e8.dir > 0); d.mistakes.unshift({ t: o.win, lab: '8-min decision', dir: o.e8.dir, p: o.e8.p, by: Math.abs(close-o.tgt), blame: w ? 'e_'+w[0] : null }); d.mistakes = d.mistakes.slice(0,8); } }
   if (o.sup) { const ok = (o.sup.dir > 0) === up, r = dr.sup || (dr.sup = { w: 0, l: 0, b: 0 }), t = d.sup || (d.sup = { n: 0, b: 0, w: 0, c: 0 }), b = o.sup.back || ok ? 1 : 0; ok ? r.w++ : r.l++; r.b += b; t.n++; t.b += b; t.c += o.sup.ch; if (ok) t.w++; }
-  d.rounds = d.rounds.filter(x => x.t !== o.win); d.rounds.push({ e8: o.e8 ? o.e8.dir : 0, t: o.win, tgt: o.tgt, close, up, ten: o.ten ? o.ten.dir : 0, sn: o.snipe ? o.snipe.dir : 0 }); d.rounds = d.rounds.slice(-300);
+  d.rounds = d.rounds.filter(x => x.t !== o.win); d.rounds.push({ e8: o.e8 ? o.e8.dir : 0, t: o.win, tgt: o.tgt, close, up, ten: o.ten ? o.ten.dir : 0, tp: o.ten ? +o.ten.p.toFixed(2) : 0, sn: o.snipe ? o.snipe.dir : 0 }); d.rounds = d.rounds.slice(-300);
   for (const [lab, c, rc] of [['10-min call', o.ten, dr.ten], ['Sniper', o.snipe, dr.snipe]]) if (c) { const ok = (c.dir > 0) === up; ok ? rc.w++ : rc.l++; if (!ok) noteMiss(d, lab, c, o, close); }
   const br = d.brain;
   if (o.snipe) { if ((o.snipe.dir > 0) === up) { br.streak = (br.streak||0)+1; if (br.streak >= 5) { br.snipeT = Math.max(SN_MIN, br.snipeT-.01); br.streak = 0; } } else { br.streak = 0; br.snipeT = Math.min(SN_MAX, br.snipeT+.02); } }
@@ -370,8 +370,8 @@ while (Date.now()-T0 < RUN_MS) {
   const t = Date.now(); let ev = false;
   await Promise.all(COINS.map(async c => { try { await step(st[c]); } catch (e) { console.log(c, 'step error:', e.message); } if (st[c].event) { ev = true; st[c].event = false; } }));
   try { const n = Date.now(), ws = Math.floor(n/W)*W, left = (ws+W-n)/60000, vs = [];
-    for (const c of COINS) { const x = st[c], u = x.d.cur, l = x.ticks.at(-1); if (!u || u.win !== ws || !u.tgt || !l || n-l.t > 30000) continue; const a = C8.closed(C8.fill(x.full), x.ticks, n); if (a.length < 60) continue; const sg = C8.sig(a); vs.push({ c, e: u.e8 ? u.e8.dir : 0, n: u.snipe ? u.snipe.dir : 0, ch: d => Math.min(.99, Math.max(.01, supCheck(l.p, u.tgt, left, sg, d).ch)) }); }
-    practice(DIR, ws, left, vs, COINS.flatMap(c => st[c].d.rounds)).then(x => { if (x) meNew = true; }, e => console.log('practice error:', e.message)); } catch (e) { console.log('practice error:', e.message); }
+    for (const c of COINS) { const x = st[c], u = x.d.cur, l = x.ticks.at(-1); if (!u || u.win !== ws || !u.tgt || !l || n-l.t > 30000) continue; const a = C8.closed(C8.fill(x.full), x.ticks, n); if (a.length < 60) continue; const sg = C8.sig(a); vs.push({ c, e: u.e8 ? u.e8.dir : 0, ep: u.e8 ? u.e8.p : 0, s: u.snipe ? u.snipe.dir : 0, t: u.ten ? u.ten.dir : 0, tp: u.ten ? u.ten.p : 0, ch: d => Math.min(.99, Math.max(.01, supCheck(l.p, u.tgt, left, sg, d).ch)) }); }
+    practice(DIR, ws, left, vs, COINS.flatMap(c => st[c].d.rounds), COINS.map(c => st[c].d.v8 && st[c].d.v8.cal)).then(x => { if (x) meNew = true; }, e => console.log('practice error:', e.message)); } catch (e) { console.log('practice error:', e.message); }
   for (const c of COINS) kalshi(c).catch(() => {});
   if (Date.now()-meAt > 120000) { meAt = Date.now(); meTick(DIR, meCalls).then(x => { if (x) meNew = true; }, () => {}); }
   if (meNew) { ev = true; meNew = false; }
