@@ -1181,8 +1181,8 @@ function topLoop(){const now=Date.now(),ws=DEMO?0:Math.floor(now/W)*W,left=DEMO?
   $('tpO').hidden=!u;if(u){$('tpO').href=tUrl(u.c,now);const lb=DEMO?'Kalshi (off in the sample)':`Open ${u.c} on Kalshi ↗`;if($('tpO').textContent!==lb)$('tpO').textContent=lb}
   setH('suG',rows.map(([c,m,s])=>`<div><b style="color:${SCL[c]}">${c}</b><span class="${m?m.dir>0?'upc':'dnc':''}">${m?(m.dir>0?'▲ UP ':'▼ DOWN ')+(m.p?pct(m.p):''):'—'}</span><small class="num">${s}</small></div>`).join(''));
   /* the pop-up: one pick gets the full view, two or more share it in small rows. Each pick shows until it's closed, once. */
-  const L=good.filter(q=>!tWas(q.k)).sort((a,b)=>SCO.indexOf(a.c)-SCO.indexOf(b.c)), /* fixed order, so rows never swap under a finger */
-    ks=L.map(q=>q.k);if(!L.length){tOn=[];return tPop(false)}
+  const L=good.filter(q=>!tWas(q.k)); /* good is already best first. Small wiggles don't reorder the rows, so they don't swap under a finger: only a new pick or a 5-point change does */
+  if(L.every(q=>tOn.includes(q.k))){const K=[...L].sort((a,b)=>tOn.indexOf(a.k)-tOn.indexOf(b.k));if(!K.some((a,i)=>K.slice(i+1).some(b=>b.ch-a.ch>=.05)))L.splice(0,L.length,...K)}const ks=L.map(q=>q.k);if(!L.length){tOn=[];return tPop(false)}
   if(ks.some(k=>!tOn.includes(k)))siren();const one=L.length===1,n=L[0];tOn=ks;
   $('supO').firstElementChild.style.setProperty('--c',L.every(q=>q.d>0)?'#2ee6a6':L.every(q=>q.d<0)?'#ff5c7a':'#ffd34d');setT('supT',DEMO?'⭐ SAMPLE PICK':one?'⭐ TOP PICK':`⭐ ${L.length} TOP PICKS · ${mmss(left*60)} left`);
   $('ppK').hidden=$('ppO').hidden=!one;$('ppR').hidden=one;
