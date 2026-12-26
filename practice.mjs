@@ -2,7 +2,7 @@
 // It only reads Kalshi's public prices. It has no key and cannot place an order.
 import fs from 'node:fs';
 const HOST = process.env.KALSHI_HOST || 'https://external-api.kalshi.com', W = 900000;
-export const START = 20, RULE = .80, MINN = 30, QUARTER = .25, PAYS = 1.20, GAIN = .20, SURE = .95;
+export const START = 20, RULE = .80, MINN = 30, QUARTER = .25, PAYS = 1.25, GAIN = .20, SURE = .95;
 export const fee = p => .07*p*(1-p), up2 = v => Math.ceil(v*100-1e-9)/100, r2 = v => Math.round(v*100)/100;
 export function sellAt(p) { const need = (1+GAIN)*(p+fee(p)); for (let q = Math.ceil(p*100); q <= 99; q++) if (q/100-fee(q/100) >= need) return q/100; return null; }
 export const worth = (ask, ch) => ask + fee(ask) <= ch && 1/ask >= PAYS-1e-9;

@@ -1140,7 +1140,7 @@ $('myF').onsubmit=async e=>{e.preventDefault();const p=$('myP').value.trim();if(
 
 /* ---- TOP PICK: any call whose own record is 80%+ (never Kalshi's odds), a quarter of the balance at most, +20% sell price worked out with fees.
    It never places a bet. The owner taps through to Kalshi and does that. ---- */
-const TPR=.80,TPN=30,TPX=1.20,TPQ=.25,TPG=.20,tFee=p=>.07*p*(1-p);
+const TPR=.80,TPN=30,TPX=1.25,TPQ=.25,TPG=.20,tFee=p=>.07*p*(1-p);
 /* Every call that has PROVEN itself counts: its own record must be 80%+ over 30 or more rounds, on all four coins together.
    If two proven calls point opposite ways, the coin is skipped. */
 const tBk=p=>p>=.9?'90':p>=.8?'80':p>=.7?'70':p>=.6?'60':'50',tBn=b=>b==='90'?'90%+':b+'–'+(+b+9)+'%';
@@ -1169,14 +1169,14 @@ function topLoop(){const now=Date.now(),ws=DEMO?0:Math.floor(now/W)*W,left=DEMO?
     const g=k=>v.calls[k]||{},e8=v.calls.e8,t=tCands({e:g('e8').dir,ep:g('e8').p,s:g('sn').dir,t:g('ten').dir,tp:g('ten').p},st),m=t?{dir:t.d,p:t.r}:e8;let say=t?'':e8?'under 80%':left>8?'call in '+mmss((left-8)*60):'no call';
     if(t){const h=DEMO?.94:Math.min(.99,Math.max(.01,supCheck(v.S,v.T,left,v.sg,t.d).ch)),q={c,d:t.d,r:t.r,w:t.w,n:t.n,l:t.l,h,ch:Math.min(t.r,h),k:ws+c+t.d};m.p=q.ch;
       if(left<1.5)say='too late';else if(h<TPR)say='slipped to '+pct(h);
-      /* it has to pay: 1.20x or more, and more than break-even for that call. A pick already popped gets 0.02x of slack so it doesn't flicker. */
+      /* it has to pay: 1.25x or more, and more than break-even for that call. A pick already popped gets 0.02x of slack so it doesn't flicker. */
       else{q.min=Math.max(TPX,tBe(q.ch));tPrice(c,ws);const z=pay(c);q.ask=z?(t.d>0?z.ya:z.na):null;if(!q.ask){unk.push(q);say='price ?'}else if(1/q.ask<(tWas(q.k)||q.k===tPk?q.min-.02:q.min)-1e-9)say=`pays ${x2d(1/q.ask)}`;else{good.push(q);say=`pays ${x2d(1/q.ask)} ✓`}}}
     rows.push([c,m||null,say])}
   good.sort((a,b)=>b.ch-a.ch);unk.sort((a,b)=>b.ch-a.ch);const p=good[0],u=p||unk[0],nm=q=>`${q.d>0?'▲':'▼'} ${q.c} ${q.d>0?'UP':'DOWN'} ${pct(q.ch)}`;tMax=Math.floor(bal*TPQ*100)/100;
   const num=q=>{const s=tSell(q.ask);return{pays:x2d(1/q.ask),sell:s?x2d(1/s):null}};
   /* the panel */
-  $('suC').className='cc'+(p?p.d>0?' u':' d':'');setT('suN',left<1.5?`next round ${mmss(left*60)}`:'80%+ calls paying 1.20x+');setT('suB',u?(DEMO?'Sample ':'')+nm(u):'WATCHING');
-  setT('suS',p?[tMax>0?`Max $${tMax.toFixed(2)}`:'Max ¼ of balance',`pays ${num(p).pays}`,num(p).sell?`sell at ${num(p).sell} for +20%`:"pays too little for a 20% scalp"].join(' · '):u?`Can't read Kalshi's price here. Only worth it at ${x2(u.min)} or better.`:!ready?'Loading all four coins…':'Pops up when a call your stats back at 80%+ pays 1.20x or better.');
+  $('suC').className='cc'+(p?p.d>0?' u':' d':'');setT('suN',left<1.5?`next round ${mmss(left*60)}`:'80%+ calls paying 1.25x+');setT('suB',u?(DEMO?'Sample ':'')+nm(u):'WATCHING');
+  setT('suS',p?[tMax>0?`Max $${tMax.toFixed(2)}`:'Max ¼ of balance',`pays ${num(p).pays}`,num(p).sell?`sell at ${num(p).sell} for +20%`:"pays too little for a 20% scalp"].join(' · '):u?`Can't read Kalshi's price here. Only worth it at ${x2(u.min)} or better.`:!ready?'Loading all four coins…':'Pops up when a call your stats back at 80%+ pays 1.25x or better.');
   $('tpO').hidden=!u;if(u){$('tpO').href=tUrl(u.c,now);const lb=DEMO?'Kalshi (off in the sample)':`Open ${u.c} on Kalshi ↗`;if($('tpO').textContent!==lb)$('tpO').textContent=lb}
   setH('suG',rows.map(([c,m,s])=>`<div><b style="color:${SCL[c]}">${c}</b><span class="${m?m.dir>0?'upc':'dnc':''}">${m?(m.dir>0?'▲ UP ':'▼ DOWN ')+(m.p?pct(m.p):''):'—'}</span><small class="num">${s}</small></div>`).join(''));
   /* the pop-up: every pick gets its own, one after another, each only once */
