@@ -79,7 +79,7 @@ input:focus,select:focus,button:focus-visible{outline-color:#d8dbdf}
 .wr i{height:8px;border-radius:999px;background:#2e3034;overflow:hidden}.wr i b{display:block;height:100%}.wr small{grid-column:1/-1;color:#aeb1b5;font-size:12px}
 .miss{margin:0;padding-left:18px;font-size:14px;color:#e6e8ea}.miss li{margin:4px 0}
 .stk{display:block;font-style:normal;font-weight:800;font-size:15px;margin:2px 0}.stk.w{color:#2ee6a6}.stk.l{color:#ff5c7a}
-#suC .kal{display:grid;place-items:center;min-height:44px;margin-top:10px;border-radius:999px;background:#2ee6a6;color:#06140e;font-weight:800;text-decoration:none}#suC .kal[hidden]{display:none}#suC .bg{font-size:clamp(26px,8vw,38px)}
+#suC .bg{font-size:clamp(26px,8vw,38px)}
 .myf{display:flex;gap:8px;margin-top:12px;max-width:420px}.myf button{flex:none}.myf button,.mylk{font:inherit;font-weight:700;border-radius:8px;border:0;background:#2ee6a6;color:#06140e;padding:0 18px;min-height:46px;cursor:pointer}.mylk{background:none;border:1px solid var(--line);color:var(--mut);font-size:13px;min-height:36px;margin-top:14px}#myF[hidden]{display:none}#mine .today{margin-top:12px}#mine .today b{font-size:clamp(15px,4.3vw,22px);white-space:nowrap;letter-spacing:-.02em}#mine .gn,#prac .gn{color:#2ee6a6}#mine .ls,#prac .ls{color:#ff5c7a}#prac .today{margin:12px 0}#mine h3{font-size:16px;margin:20px 0 6px}
 .today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .today div{background:#1f2124;border-radius:10px;padding:10px}.today span{display:block;font-size:12px;color:#aeb1b5}.today b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.today small{color:#aeb1b5;font-size:12px}
@@ -115,7 +115,7 @@ input:focus,select:focus,button:focus-visible{outline-color:#d8dbdf}
 .sbar button:focus-visible,.sal a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 </head><body>
-<div id="supO" role="alertdialog" aria-modal="true" aria-labelledby="supT" hidden><div class="sin"><div class="stt" id="supT">⭐ TOP PICK</div><div class="sal" id="ppK"><div class="shd"><div id="ppV"></div><div><div class="cn"><span id="ppC"></span><span class="num" id="ppL"></span></div><div class="go" id="ppB"></div><div class="min" id="ppN"></div></div></div><div class="spl"><div><b id="ppY"></b>Kalshi pays</div><div><b id="ppE"></b>sell for +20%</div></div><p class="fn" id="ppS"></p></div><a class="ppo" id="ppO" href="https://kalshi.com">Open on Kalshi ↗</a><div id="ppR" hidden></div><div class="sbar"><button type="button" id="supX">Close</button></div></div></div>
+<div id="supO" role="alertdialog" aria-modal="true" aria-labelledby="supT" hidden><div class="sin"><div class="stt" id="supT">⭐ TOP PICK</div><div class="sal" id="ppK"><div class="shd"><div id="ppV"></div><div><div class="cn"><span id="ppC"></span><span class="num" id="ppL"></span></div><div class="go" id="ppB"></div><div class="min" id="ppN"></div></div></div><div class="spl"><div><b class="ppq"></b>sell if you<br>got 1.30x</div><div><b class="ppq"></b>sell if you<br>got 1.40x</div><div><b class="ppq"></b>sell if you<br>got 1.50x</div></div><p class="fn" id="ppS"></p></div><a class="ppo" id="ppO" href="https://kalshi.com">Open on Kalshi ↗</a><div id="ppR" hidden></div><div class="sbar"><button type="button" id="supX">Close</button></div></div></div>
 
 <style>
 .live{background:#121415;color:#f3f4f6;border-top:8px solid var(--red)}
@@ -145,7 +145,7 @@ input:focus,select:focus,button:focus-visible{outline-color:#d8dbdf}
 <nav class="nav3" aria-label="Boards"><a href="index.html">ETH</a><a href="btc.html">BTC</a><a href="xrp.html" aria-current="page">XRP</a><a href="sol.html">SOL</a></nav>
 <div class="top8" aria-live="polite">
 <div class="cc" id="c8"><div class="lb"><span>8-MIN CLAUDE DECISION</span><span id="c8T"> </span></div><div class="bg" id="c8B">—</div><div class="sb" id="c8S">Loading prices and candles…</div><div class="fine" id="c8F"> </div></div>
-<div class="cc" id="suC"><div class="lb"><span>⭐ TOP PICK</span><span id="suN"> </span></div><div class="bg" id="suB">WATCHING</div><div class="sb" id="suS">Loading all four coins…</div><a class="kal" id="tpO" href="https://kalshi.com" hidden>Open on Kalshi ↗</a><div class="sgr" id="suG"></div></div>
+<div class="cc" id="suC"><div class="lb"><span>⭐ TOP PICK</span><span id="suN"> </span></div><div class="bg" id="suB">WATCHING</div><div class="sb" id="suS">Loading all four coins…</div><div class="sgr" id="suG"></div></div>
 </div>
 <div class="calls" aria-live="polite">
 <div class="cc" id="nSn"><div class="lb"><span>🎯 SNIPER CALL</span><span id="nSnT"> </span></div><div class="bg" id="nSnB">WAIT</div><div class="sb" id="nSnS">Loading prices and candles…</div></div>
@@ -1112,10 +1112,9 @@ const sScope=(a,t)=>{const k=SCL[a.c],L=2*Math.PI*40,f=Math.max(0,Math.min(1,a.l
 function siren(){if(!soundOn)return;try{for(let i=0;i<10;i++){const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*.2;o.type='square';o.frequency.value=i%2?1320:880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.start(t);o.stop(t+.19)}}catch(e){}}
 function supLoop(){const now=Date.now(),ws=Math.floor(now/W)*W;supState(ws);for(const c of sOth)sFeed(c,now,(ws+W-now)/60000)}
 setInterval(()=>{try{supLoop()}catch(e){console.error(e)}},1000);
-/* read the target straight from Kalshi once a round per coin. If a web page isn't allowed to, the tracker's saved copy is used. */
-let ktF=0,ktN={},ktC=0;async function ktLoop(){const n=Date.now(),ws=Math.floor(n/W)*W;if(n-ws<3000)return;
-  for(const c of SCO){const k=KTG[c===COIN?'own':c];if(k&&k.ws===ws||ktF>3||n<(ktN[c]||0))continue;ktN[c]=n+6000;try{const id=kalshiUrl(ws+1).replaceAll(cl_,c.toLowerCase()).split('/').pop().toUpperCase(),r=await fetch(`https://external-api.kalshi.com/trade-api/v2/markets/${id}-${id.slice(-2)}`,{cache:'no-store'}),m=(await r.json()).market;ktF=0;ktSet(c,ws,+m.floor_strike||+String(m.yes_sub_title||'').replace(/[^0-9.]/g,''))}catch(e){ktF++}}
-  if(ktF>3&&(!KTG.own||KTG.own.ws!==ws)&&n-ws>45000&&ktC!==ws){ktC=ws;syncCloud()}}
+/* the tracker reads Kalshi's target each round. If it hasn't arrived 45 seconds in, ask for it once. */
+let ktC=0;async function ktLoop(){const n=Date.now(),ws=Math.floor(n/W)*W;if(n-ws<3000)return;
+  if((!KTG.own||KTG.own.ws!==ws)&&n-ws>45000&&ktC!==ws){ktC=ws;syncCloud()}}
 setInterval(ktLoop,2000);
 /* ---- My trades: the tracker saves them encrypted, and only the passcode opens them here ---- */
 let myK=null,myD=null;const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),MYS='my-trades-key';
@@ -1159,28 +1158,22 @@ const TPMIN=(()=>{for(let c=99;c>1;c--)if(tSell(c/100))return 100/c;return 2})()
 const tBe=ch=>{let p=ch;for(let i=0;i<20;i++)p=ch-tFee(p);return 1/p},x2=v=>(Math.ceil(v*100-1e-9)/100).toFixed(2)+'x',x2d=v=>(Math.floor(v*100+1e-9)/100).toFixed(2)+'x';
 /* sample pick, only on a link ending in ?demo. Fake numbers, and the Kalshi button is off. */
 const DEMO=/[?&]demo\b/.test(location.search),dT=Date.now();
-let tKp={},tKf=0,tKw=0;const tUrl=(c,ms)=>kalshiUrl(ms).replaceAll(cl_,c.toLowerCase());
-/* Kalshi's own price for that round, if Kalshi lets a web page read it */
-async function tPrice(c,ws){if(DEMO)return;const k=tKp[c];if(tKf>5&&Date.now()<tKw||k&&(k.busy||Date.now()-k.at<4000))return;tKp[c]={...(k||{}),busy:1,at:Date.now()};try{const id=tUrl(c,ws+1).split('/').pop().toUpperCase(),r=await fetch(`https://external-api.kalshi.com/trade-api/v2/markets/${id}-${id.slice(-2)}`,{cache:'no-store'}),m=(await r.json()).market,f=v=>v>0&&v<1?+v:null;tKp[c]={at:Date.now(),t:Date.now(),ws,ya:f(m.yes_ask_dollars),na:f(m.no_ask_dollars)};tKf=0}catch(e){tKf++;tKw=Date.now()+60000;tKp[c]={at:Date.now()}}}
+const tUrl=(c,ms)=>kalshiUrl(ms).replaceAll(cl_,c.toLowerCase());
 let tSeen='',tOn=[];const tWas=k=>tSeen.split(',').includes(String(k));function tPop(on){const o=$('supO');if(o.hidden===!on)return;o.hidden=!on;document.documentElement.style.overflow=on?'hidden':'';if(on){o.scrollTop=0;$('supX').focus({preventScroll:true})}}
 try{tSeen=sessionStorage.getItem('top-seen')||''}catch(e){}
 function topLoop(){const now=Date.now(),ws=DEMO?0:Math.floor(now/W)*W,left=DEMO?Math.max(1.6,5.5-(now-dT)/60000):(ws+W-now)/60000,st=tStats([rounds,...sOth.map(c=>SX[c].rounds)].flat(),[V8,...sOth.map(c=>SX[c].v8)].map(v=>v&&v.cal));
-  const good=[],unk=[],low=[],rows=[];let ready=0;const pay=c=>{const k=DEMO?{ya:.75,na:.27,t:now,ws}:tKp[c];return k&&k.t&&k.ws===ws&&now-k.t<15000?k:null};
+  const good=[],rows=[];let ready=0;
   for(const c of SCO){let v=null;try{v=DEMO?(c==='ETH'?{calls:{e8:{dir:1,p:.92},sn:{dir:1}}}:null):sView(c,now,ws,left)}catch(e){}if(!v){rows.push([c,null,DEMO?'—':'loading']);continue}ready++;
     const g=k=>v.calls[k]||{},e8=v.calls.e8,t=tCands({e:g('e8').dir,ep:g('e8').p,s:g('sn').dir,t:g('ten').dir,tp:g('ten').p},st),m=t?{dir:t.d,p:t.r}:e8;let say=t?'':e8?'under 80%':left>8?'call in '+mmss((left-8)*60):'no call';
     if(t){const h=DEMO?.94:Math.min(.99,Math.max(.01,supCheck(v.S,v.T,left,v.sg,t.d).ch)),q={c,d:t.d,r:t.r,w:t.w,n:t.n,l:t.l,h,ch:Math.min(t.r,h),k:ws+c+t.d};m.p=q.ch;
       if(left<1.5)say='too late';else if(h<TPR)say='slipped to '+pct(h);
-      /* it has to pay: 1.25x or more, and more than break-even for that call. A pick already popped gets 0.02x of slack so it doesn't flicker. */
-      else{q.min=Math.max(TPX,tBe(q.ch));tPrice(c,ws);const z=pay(c);q.ask=z?(t.d>0?z.ya:z.na):null;if(!q.ask){unk.push(q);say='price ?'}else if(1/q.ask<(tWas(q.k)||tOn.includes(q.k)?q.min-.02:q.min)-1e-9){low.push(q);say=`pays ${x2d(1/q.ask)}`}else{good.push(q);q.full=1/q.ask>=q.min-1e-9;if(!q.full)low.push(q);say=`pays ${x2d(1/q.ask)}${q.full?' ✓':''}`}}}
+      /* Kalshi doesn't let a web page read what it pays, so the card gives the lowest multiplier to take and the owner checks it there */
+      else{q.min=Math.max(TPX,tBe(q.ch));good.push(q);say=`only at ${x2(q.min)}+`}}
     rows.push([c,m||null,say])}
-  good.sort((a,b)=>b.ch-a.ch);unk.sort((a,b)=>b.ch-a.ch);low.sort((a,b)=>b.ch-a.ch);
-  /* the panel's Kalshi link is only there when a pick really pays enough. Otherwise it is just the price. */
-  const p=good.find(q=>q.full),lo=p?null:low[0],u=p||lo||unk[0],nm=q=>`${q.d>0?'▲':'▼'} ${q.c} ${q.d>0?'UP':'DOWN'} ${pct(q.ch)}`;
-  const num=q=>{const s=tSell(q.ask);return{pays:x2d(1/q.ask),sell:s?x2d(1/s):null}};
+  good.sort((a,b)=>b.ch-a.ch);const p=good[0],nm=q=>`${q.d>0?'▲':'▼'} ${q.c} ${q.d>0?'UP':'DOWN'} ${pct(q.ch)}`;
   /* the panel */
-  $('suC').className='cc'+(p?p.d>0?' u':' d':'');setT('suN',left<1.5?`next round ${mmss(left*60)}`:'80%+ calls paying 1.25x+');setT('suB',u?(DEMO?'Sample ':'')+nm(u):'WATCHING');
-  setT('suS',p?[`Pays ${num(p).pays}`,num(p).sell?`sell at ${num(p).sell} for +20%`:"pays too little for a 20% scalp"].join(' · '):lo?`Pays ${x2d(1/lo.ask)}. Needs ${x2(lo.min)} or better.`:u?`Can't read Kalshi's price here. Needs ${x2(u.min)} or better.`:!ready?'Loading all four coins…':'Pops up when a call your stats back at 80%+ pays 1.25x or better.');
-  $('tpO').hidden=!p;if(p){$('tpO').href=tUrl(p.c,now);const lb=DEMO?'Kalshi (off in the sample)':`Open ${p.c} on Kalshi ↗`;if($('tpO').textContent!==lb)$('tpO').textContent=lb}
+  $('suC').className='cc'+(p?p.d>0?' u':' d':'');setT('suN',left<1.5?`next round ${mmss(left*60)}`:'80%+ in your stats');setT('suB',p?(DEMO?'Sample ':'')+nm(p):'WATCHING');
+  setT('suS',p?`Only take it if Kalshi pays ${x2(p.min)} or better.`:!ready?'Loading all four coins…':'Pops up when a call your stats back at 80%+ comes in.');
   setH('suG',rows.map(([c,m,s])=>`<div><b style="color:${SCL[c]}">${c}</b><span class="${m?m.dir>0?'upc':'dnc':''}">${m?(m.dir>0?'▲ UP ':'▼ DOWN ')+(m.p?pct(m.p):''):'—'}</span><small class="num">${s}</small></div>`).join(''));
   /* the pop-up: one pick gets the full view, two or more share it in small rows. Each pick shows until it's closed, once. */
   const L=good.filter(q=>!tWas(q.k)); /* good is already best first. Small wiggles don't reorder the rows, so they don't swap under a finger: only a new pick or a 5-point change does */
@@ -1188,14 +1181,13 @@ function topLoop(){const now=Date.now(),ws=DEMO?0:Math.floor(now/W)*W,left=DEMO?
   if(ks.some(k=>!tOn.includes(k)))siren();const one=L.length===1,n=L[0];tOn=ks;
   $('supO').firstElementChild.style.setProperty('--c',L.every(q=>q.d>0)?'#2ee6a6':L.every(q=>q.d<0)?'#ff5c7a':'#ffd34d');setT('supT',DEMO?'⭐ SAMPLE PICK':one?'⭐ TOP PICK':`⭐ ${L.length} TOP PICKS · ${mmss(left*60)} left`);
   $('ppK').hidden=$('ppO').hidden=!one;$('ppR').hidden=one;
-  if(one){const z=num(n);$('ppK').style.setProperty('--k',SCL[n.c]);setH('ppV',sScope({c:n.c,left},pct(n.ch)));setT('ppC',n.c);setT('ppL',mmss(left*60)+' left');$('ppB').className='go '+(n.d>0?'u':'d');setT('ppB',n.d>0?'BUY UP':'BUY DOWN');setT('ppN',`${x2(n.min)} or better`);setT('ppY',z.pays);setT('ppE',z.sell||"can't");
-    setT('ppS',`${n.l}: right ${pct(n.r)} so far (${n.w.toLocaleString('en-US')} of ${n.n.toLocaleString('en-US')}). Not a sure thing.${n.h-n.ask>.2?' ⚠ Kalshi thinks this is much less likely, so check the target first.':''}`);$('ppO').href=tUrl(n.c,now);$('ppO').dataset.k=n.k;const lb=DEMO?'Kalshi (off in the sample)':`Open ${n.c} on Kalshi ↗`;if($('ppO').textContent!==lb)$('ppO').textContent=lb}
+  if(one){$('ppK').style.setProperty('--k',SCL[n.c]);setH('ppV',sScope({c:n.c,left},pct(n.ch)));setT('ppC',n.c);setT('ppL',mmss(left*60)+' left');$('ppB').className='go '+(n.d>0?'u':'d');setT('ppB',n.d>0?'BUY UP':'BUY DOWN');setT('ppN',`only at ${x2(n.min)} or better`);[1.3,1.4,1.5].forEach((v,i)=>{const e=document.querySelectorAll('.ppq')[i],t=x2d(1/tSell(Math.round(100/v)/100));if(e.textContent!==t)e.textContent=t});
+    setT('ppS',`${n.l}: right ${pct(n.r)} so far (${n.w.toLocaleString('en-US')} of ${n.n.toLocaleString('en-US')}). Not a sure thing. Those sell prices lock +20%.`);$('ppO').href=tUrl(n.c,now);$('ppO').dataset.k=n.k;const lb=DEMO?'Kalshi (off in the sample)':`Open ${n.c} on Kalshi ↗`;if($('ppO').textContent!==lb)$('ppO').textContent=lb}
   else{const R=$('ppR'),sg=ks.join();if(R.dataset.s!==sg){R.dataset.s=sg;R.innerHTML=L.map(q=>`<div class="pr"><div><b></b><small></small></div><a data-k="${q.k}" aria-label="Open ${q.c} on Kalshi">Kalshi ↗</a></div>`).join('')}
-    L.forEach((q,i)=>{const e=R.children[i],z=num(q),b=e.querySelector('b');b.innerHTML=`<span style="color:${SCL[q.c]}">${q.c}</span> <span class="${q.d>0?'upc':'dnc'}">${q.d>0?'▲ UP':'▼ DOWN'} ${pct(q.ch)}</span>`;e.querySelector('small').textContent=`Pays ${z.pays}${z.sell?` · sell ${z.sell} for +20%`:''}${q.h-q.ask>.2?' ⚠ check target':''}`;e.querySelector('a').href=tUrl(q.c,now)})}
+    L.forEach((q,i)=>{const e=R.children[i],b=e.querySelector('b');b.innerHTML=`<span style="color:${SCL[q.c]}">${q.c}</span> <span class="${q.d>0?'upc':'dnc'}">${q.d>0?'▲ UP':'▼ DOWN'} ${pct(q.ch)}</span>`;e.querySelector('small').textContent=`Only at ${x2(q.min)} or better`;e.querySelector('a').href=tUrl(q.c,now)})}
   tPop(true)}
 const tMark=k=>{tSeen=[...tSeen.split(',').slice(-15),...k].join(',');try{if(!DEMO)sessionStorage.setItem('top-seen',tSeen)}catch(e){}topLoop()},tClose=()=>{if(tOn.length)tMark(tOn)};$('supX').onclick=tClose;$('supO').onclick=e=>{if(e.target===$('supO'))tClose();const a=e.target.closest('a');if(!a)return;if(DEMO)return e.preventDefault();const k=a.dataset.k;setTimeout(()=>tMark([k]),600)};
-$('tpO').addEventListener('click',e=>{if(DEMO)e.preventDefault()});
-if(DEMO)$('ppO').style.opacity=.55;if(DEMO)$('tpO').style.opacity=.55;
+if(DEMO)$('ppO').style.opacity=.55;
 setInterval(()=>{try{topLoop()}catch(e){console.error(e)}},1000);
 
 /* ---- practice mode: pretend money, run by the cloud tracker ---- */
