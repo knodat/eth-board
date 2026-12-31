@@ -36,4 +36,5 @@ jobs:
           KALSHI_KEY_ID: ${{ secrets.KALSHI_KEY_ID }}
           KALSHI_PRIVATE_KEY: ${{ secrets.KALSHI_PRIVATE_KEY }}
           BOARD_PASSCODE: ${{ secrets.BOARD_PASSCODE }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: node sniper.mjs

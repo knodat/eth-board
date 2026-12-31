@@ -32,4 +32,6 @@ export async function picks(dir, ws, left, views, rounds, cals, dkey, ours, now 
       S.open = S.open.filter(q => q !== o); if (up != null) score(S, o, up, dkey(o.t), src); ch = true; }));
     return ch;
   } finally { if (ch) fs.writeFileSync(f, JSON.stringify(S)); busy = false; } }
+/* for the drop alert: this round's picks, and the finished ones */
+export const live = ws => S ? S.open.filter(o => o.t === ws) : [], done = () => S ? S.log : [];
 export const _reset = () => { S = null; };
