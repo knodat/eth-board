@@ -1,9 +1,9 @@
-// Drop alert: sends one phone notification when Kalshi's price on a live Top Pick falls to 60% or lower
+// Drop alert: sends one phone notification when Kalshi's price on a live Top Pick falls to 65% or lower
 // while our own chance for that pick is still 80%+. It also logs how picks end after dropping to 70, 65, 60, 50 and 40%.
 // It only reads public prices and cannot place a bet. The phone channel name is a GitHub secret (NTFY_TOPIC): this repo is public.
 import fs from 'node:fs';
 import { market, ticker, side, fee, RULE } from './practice.mjs';
-export const DROP = .60, LEVELS = [70, 65, 60, 50, 40];
+export const DROP = .65, LEVELS = [70, 65, 60, 50, 40];
 const DAY = 86400000, SEND = process.env.NTFY_HOST || 'https://ntfy.sh';
 const zero = () => ({ w: 0, l: 0, pl: 0 }); // pl: profit per $1 contract, bought at the price seen, fees included
 const blank = now => ({ v: 1, since: now, on: 0, hi: 0, sent: 0, days: {}, lv: Object.fromEntries(LEVELS.map(k => [k, { all: zero(), ok: zero() }])), open: {}, log: [] });
