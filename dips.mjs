@@ -10,6 +10,8 @@ const blank = now => ({ v: 1, since: now, on: 0, hi: 0, sent: 0, days: {}, lv: O
 let S = null, busy = false, dirty = false, hiAt = 0;
 const load = (f, now) => { if (S) return; if (fs.existsSync(f)) S = JSON.parse(fs.readFileSync(f, 'utf8')); else { S = blank(now); dirty = true; }
   for (const k of LEVELS) if (!S.lv[k]) { S.lv[k] = { all: zero(), ok: zero() }; dirty = true; } };
+/* the same link the boards use: straight to this coin's live round */
+export const link = (c, t) => { const k = c.toLowerCase(); return `https://kalshi.com/markets/kx${k}15m/${k}-15-min/${ticker(c, t).toLowerCase().replace(/-\d+$/, '')}`; };
 const topic = () => { const t = (process.env.NTFY_TOPIC || '').trim(); return /^[A-Za-z0-9_-]{6,64}$/.test(t) ? t : ''; };
 async function send(title, message, click) { const c = new AbortController(), k = setTimeout(() => c.abort(), 6000);
   try { const r = await fetch(SEND, { method: 'POST', signal: c.signal, body: JSON.stringify({ topic: topic(), title, message, priority: 5, tags: ['rotating_light'], ...(click ? { click } : {}) }) });
@@ -25,7 +27,7 @@ export async function dips(dir, ws, left, views, live, done, dkey, now = Date.no
         if (!x.all) { x.all = a; dirty = true; } if (still && !x.ok) { x.ok = a; dirty = true; } }
       if (p && !p.at && on && still && a <= DROP+1e-9) { const mins = Math.floor(left), secs = String(Math.floor(left*60)%60).padStart(2, '0');
         p.at = now; // claimed first, so one pick can never send twice
-        if (await send(`${o.c} ${o.d > 0 ? 'UP' : 'DOWN'} dropped to ${Math.round(a*100)}%`, `Pays ${(1/a).toFixed(2)}x. Your board still has it at ${Math.round(Math.min(o.r, h)*100)}%. ${mins}:${secs} left. Not a sure thing.`, `https://kalshi.com/markets/kx${o.c.toLowerCase()}15m`)) {
+        if (await send(`${o.c} ${o.d > 0 ? 'UP' : 'DOWN'} dropped to ${Math.round(a*100)}%`, `Pays ${(1/a).toFixed(2)}x. Your board still has it at ${Math.round(Math.min(o.r, h)*100)}%. ${mins}:${secs} left. Not a sure thing.`, link(o.c, o.t))) {
           const k = dkey(now); S.sent++; S.days[k] = (S.days[k] || 0)+1; for (const z of Object.keys(S.days).sort().slice(0, -90)) delete S.days[z]; p.a = a; } else if ((p.n = (p.n || 0)+1) < 3) p.at = 0;
         dirty = true; } }));
     for (const [k, p] of Object.entries(S.open)) { const r = done.find(x => x.c === p.c && x.t === p.t);
