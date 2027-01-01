@@ -1,0 +1,11 @@
+BTC: 3794 finished markets
+ETH: 3794 finished markets
+XRP: 3794 finished markets
+SOL: 3794 finished markets
+batch 0: 400 {"error":{"code":"bad_request","message":"bad request","details":"requested candlesticks across all markets: 24000, max candlesticks: 10000"}}
+batch got 0 of 15176
+prices for 14409 of 15176, 0 failed
+BTC: 57847 minutes
+ETH: 57847 minutes
+XRP: 57822 minutes
+SOL: 57823 minutes
