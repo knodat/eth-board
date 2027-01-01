@@ -1,0 +1,25 @@
+name: Look-back
+on:
+  push:
+    branches: [lookback]
+permissions:
+  contents: write
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node lookback.mjs
+      - name: Save to the lookback-data branch
+        if: always()
+        run: |
+          cd out
+          git init -q -b lookback-data
+          git config user.name "sniper-bot"
+          git config user.email "sniper-bot@users.noreply.github.com"
+          git add -A && git commit -q -m "look-back data"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:lookback-data
