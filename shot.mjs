@@ -1,12 +1,12 @@
 // 2x Sniper: a checklist for calls that pay 2x or better. Every check has to pass. Checked once a minute, right after the minute turns,
-// which is how it was tested on 40 days of real Kalshi prices (Nov 24 to Jan 1: 195 of 383 right, 45% needed to break even).
+// which is how it was tested on 40 days of real Kalshi prices (Nov 24 to Jan 1: 101 of 162 right, 45% needed to break even).
 // It only reads public prices and cannot place a bet. A call is written down when it fires and is never removed or changed.
 import fs from 'node:fs';
 import { market, ticker, fee } from './practice.mjs';
 import { send, topic, link } from './dips.mjs';
-export const R = { lo: .30, hi: .50, left: 2, edge: .02, push: .5, move: .20, group: .40, btc: -.02, fav: .70 };
+export const R = { lo: .30, hi: .50, left: 5, edge: .03, none: .25, push: .5, move: .20, group: .40, btc: -.02, fav: .70 };
 const W = 900000, H = 3600000, zero = () => ({ w: 0, l: 0, pl: 0 }); // pl: profit per $1 contract held to the end, fees included
-const blank = now => ({ v: 1, since: now, hi: 0, sent: 0, st: 0, all: zero(), coins: {}, days: {}, quiet: { push: zero(), pull: zero() }, open: [], log: [], mem: null, now: null });
+const blank = now => ({ v: 1, since: now, hi: 0, sent: 0, st: 0, all: zero(), coins: {}, days: {}, quiet: { push: zero(), pull: zero(), lite: zero() }, open: [], log: [], mem: null, now: null });
 const erf = x => { const s = Math.sign(x); x = Math.abs(x); const t = 1/(1+0.3275911*x); return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x)); };
 const Phi = z => .5*(1+erf(z/Math.SQRT2)), rms = a => Math.sqrt(a.reduce((s, x) => s+x*x, 0)/Math.max(1, a.length));
 const rets = a => a.slice(1).map((x, i) => Math.log(x/a[i]));
@@ -20,11 +20,12 @@ export function checks(c, d, k, q, mids, f, left) { const g = p => d > 0 ? p : 1
   const P = x => Math.round(x*100), sg = x => (x > 0 ? '+' : x < 0 ? '−' : '')+Math.abs(x), e = 1e-9;
   return { ask, hi, grp, ck: [
     ['Pays 2x or better', ask >= R.lo-e && ask <= R.hi+e, ask > 0 && ask < 1 ? `${(Math.floor(100/ask+1e-6)/100).toFixed(2)}x${ask < R.lo ? ', too long a shot' : ''}` : 'no price'],
-    ['Enough time left', left >= R.left, `${left} min left`],
+    ['Enough time left', left >= R.left, `${left} min left${left < R.left ? ', needs 5' : ''}`],
     ['Your odds beat Kalshi’s price', fr != null && fr-ask >= R.edge-e, fr == null ? 'waiting' : `yours ${P(fr)}%, Kalshi ${P(ask)}%`],
     ['Coin is pushing this way', ps != null && ps >= R.push, ps == null ? 'waiting' : ps >= R.push ? 'strong last minute' : ps > 0 ? 'weak last minute' : 'going the other way'],
     ['Big move on Kalshi', own != null && was != null && own-was >= R.move-e, own == null || was == null ? 'waiting' : `${sg(P(own-was))} of +20 in 3 min`],
     ['Other coins aren’t against it', grp != null && grp >= R.group-e, grp == null ? 'waiting' : `group ${P(grp)}%, needs 40%`],
+    ['No coin is strongly against it', full && Math.min(...ot) >= R.none-e, !full ? 'waiting' : `lowest ${P(Math.min(...ot))}%, needs 25%`],
     ['BTC isn’t falling away', b0 != null && b1 != null && b0-b1 >= R.btc-e, b0 == null || b1 == null ? 'waiting' : `${sg(P(b0-b1))} last minute`]] }; }
 const med = m => { const b = +m.yes_bid_dollars, a = +m.yes_ask_dollars; return a > 0 && a <= 1 && b >= 0 && a > b ? { bid: b, ask: a, mid: (a+b)/2, K: +m.floor_strike || 0 } : null; };
 const add = (r, ok, a) => { ok ? r.w++ : r.l++; r.pl = +(r.pl+(ok ? 1 : 0)-a-fee(a)).toFixed(4); };
@@ -42,17 +43,18 @@ export async function shot(dir, ws, views, dkey, now = Date.now(), get = market)
         const both = [1, -1].map(d => ({ d, ...checks(c, d, k, q[c], M, fr, left) })), n = x => x.ck.filter(y => y[1]).length, b = both.sort((x, y) => n(y)-n(x) || y.ck[0][1]-x.ck[0][1])[0];
         rows[c] = { d: b.d, n: n(b), a: b.ask, ck: b.ck.map(x => [x[0], x[1] ? 1 : 0, x[2]]) };
         if (n(b) === b.ck.length && !S.open.some(o => o.c === c && o.t === ws && !o.q)) { const o = { c, t: ws, d: b.d, a: b.ask, g: +b.grp.toFixed(2), s: b.hi >= R.fav ? 1 : 0, at: now }; S.open.push(o); console.log(`2x SNIPER ${c} ${b.d > 0 ? 'UP' : 'DOWN'} ${(1/b.ask).toFixed(2)}x`);
-          const T = S.all, w = T.w+T.l >= 20 ? `Live record ${T.w}-${T.l}.` : 'Won 51% in testing.';
-          if (topic()) for (let i = 0; i < 2; i++) if (await send(`🎯 ${c} ${b.d > 0 ? 'UP' : 'DOWN'} pays ${(Math.floor(100/b.ask+1e-6)/100).toFixed(2)}x`, `All 7 checks passed${o.s ? ', plus it’s a dropped favorite' : ''}. ${left} min left. Only at 2x or better. ${w} About half lose.`, link(c, ws))) { o.p = 1; S.sent++; break; } }
-        /* two other setups, logged only. They never alert. */
+          const T = S.all, w = T.w+T.l >= 20 ? `Live record ${T.w}-${T.l}.` : 'Won 62% in testing, so expect a bit less live.';
+          if (topic()) for (let i = 0; i < 2; i++) if (await send(`🎯 ${c} ${b.d > 0 ? 'UP' : 'DOWN'} pays ${(Math.floor(100/b.ask+1e-6)/100).toFixed(2)}x`, `All 8 checks passed${o.s ? ', plus it’s a dropped favorite' : ''}. ${left} min left. Only at 2x or better. ${w}`, link(c, ws))) { o.p = 1; S.sent++; break; } }
+        /* three other setups, logged only. They never alert. */
         for (const x of both) { const g = p => x.d > 0 ? p : 1-p, oth = Object.keys(M).filter(z => z !== c), A = (z, i) => M[z][i] == null ? null : g(M[z][i]), i3 = Math.max(0, k-3); if (x.ask < R.lo || x.ask > R.hi || left < 2) continue;
           const all = oth.every(z => A(z, k) != null && A(z, i3) != null), put = y => { if (!S.open.some(o => o.c === c && o.t === ws && o.q === y && o.d === x.d)) S.open.push({ c, t: ws, d: x.d, a: x.ask, q: y, at: now }); };
+          if (fr && (x.d > 0 ? fr.up : 1-fr.up)-x.ask >= .02-1e-9 && x.ck.every((y, i) => y[1] || i === 1 || i === 2 || y[0].startsWith('No coin')) && !S.open.some(o => o.c === c && o.t === ws && !o.q)) put('lite');
           if (fr && fr.push*x.d >= 1 && left >= 5 && left <= 7 && oth.some(z => A(z, k) >= .5 && A(z, k-2) != null && A(z, k-2) < .5)) put('push');
           if (all && k && A(c, k) != null && A(c, k-1) != null && A(c, k)-A(c, k-1) <= -.05 && oth.reduce((s, z) => s+A(z, k)-A(z, i3), 0)/3 >= .1 && x.grp <= .5) put('pull'); } }
       S.now = { t: ws, m, at: now, rows, mid: Object.fromEntries(Object.keys(M).map(c => [c, M[c][k]])) }; }
     await Promise.all(S.open.filter(o => now-o.t-W > 60000 && now >= (o.nx || 0)).map(async o => { o.nx = now+30000; let r = null; try { r = (await get(ticker(o.c, o.t))).result; } catch (e) {}
       if (r !== 'yes' && r !== 'no') { if (now-o.t > 48*H) { S.open = S.open.filter(x => x !== o); ch = true; } return; }
-      const ok = (r === 'yes') === (o.d > 0); S.open = S.open.filter(x => x !== o); ch = true; if (o.q) return add(S.quiet[o.q], ok, o.a);
+      const ok = (r === 'yes') === (o.d > 0); S.open = S.open.filter(x => x !== o); ch = true; if (o.q) return add(S.quiet[o.q] || (S.quiet[o.q] = zero()), ok, o.a);
       const k = dkey(o.t); for (const z of [S.all, S.coins[o.c] || (S.coins[o.c] = zero()), S.days[k] || (S.days[k] = zero())]) add(z, ok, o.a); S.st = ok ? (S.st > 0 ? S.st+1 : 1) : (S.st < 0 ? S.st-1 : -1);
       S.log.unshift({ c: o.c, t: o.t, d: o.d, a: o.a, s: o.s, ok: ok ? 1 : 0 }); S.log.sort((a, b) => b.t-a.t); S.log = S.log.slice(0, 40); for (const z of Object.keys(S.days).sort().slice(0, -90)) delete S.days[z]; }));
     return ch;
